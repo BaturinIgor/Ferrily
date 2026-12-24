@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld doses logged on this course.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>В этом курсе отмечены %lld дозы.</string>
+			<key>many</key>
+			<string>В этом курсе отмечено %lld доз.</string>
+			<key>one</key>
+			<string>В этом курсе отмечена %lld доза.</string>
+			<key>other</key>
+			<string>В этом курсе отмечено %lld дозы.</string>
+		</dict>
+	</dict>
+	<key>%lld patterns found in your log.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>В вашем журнале найдены %lld закономерности.</string>
+			<key>many</key>
+			<string>В вашем журнале найдено %lld закономерностей.</string>
+			<key>one</key>
+			<string>В вашем журнале найдена %lld закономерность.</string>
+			<key>other</key>
+			<string>В вашем журнале найдено %lld закономерности.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

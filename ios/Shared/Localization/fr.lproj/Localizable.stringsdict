@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld doses logged on this course.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld prises notées pendant ce traitement.</string>
+			<key>one</key>
+			<string>%lld prise notée pendant ce traitement.</string>
+			<key>other</key>
+			<string>%lld prises notées pendant ce traitement.</string>
+		</dict>
+	</dict>
+	<key>%lld patterns found in your log.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>many</key>
+			<string>%lld tendances trouvées dans votre journal.</string>
+			<key>one</key>
+			<string>%lld tendance trouvée dans votre journal.</string>
+			<key>other</key>
+			<string>%lld tendances trouvées dans votre journal.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

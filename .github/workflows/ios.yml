@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: macos-15-intel
-    timeout-minutes: 60
+    timeout-minutes: 100
     defaults:
       run:
         working-directory: ios
@@ -83,6 +83,16 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             > screenshots.log 2>&1 || { grep -E "error:|failed" screenshots.log | sort -u | head -80; tail -80 screenshots.log; exit 1; }
           ls "$TEST_RUNNER_DESIGN_DIR" | wc -l
+          # The same screens in German and Japanese (light only), to catch text that does not fit.
+          for PAIR in "de de_DE" "ja ja_JP"; do
+            set -- $PAIR
+            mkdir -p "${{ runner.temp }}/design/$1"
+            TEST_RUNNER_DESIGN_DIR="${{ runner.temp }}/design/$1" TEST_RUNNER_DESIGN_LANG="$1" TEST_RUNNER_DESIGN_LOCALE="$2" \
+              xcodebuild test-without-building -project Ferrily.xcodeproj -scheme Screenshots \
+              -destination "id=${{ steps.sim.outputs.udid }}" \
+              -only-testing:FerrilyUITests/DesignCatalogUITests/testLight \
+              > "screenshots-$1.log" 2>&1 || echo "::warning::Screens in $1 failed"
+          done
       - name: Save the pictures and the list of strings to the branch screens
         if: github.event_name != 'pull_request'
         env:
@@ -92,7 +102,7 @@ jobs:
           # A branch of its own, replaced each time: nothing to merge, so a push to the code never gets in the way.
           OUT="${{ runner.temp }}/screens-branch"
           rm -rf "$OUT" && mkdir -p "$OUT/design/screens" "$OUT/ios/Localization"
-          cp "${{ runner.temp }}"/design/*.png "$OUT/design/screens/"
+          cp -R "${{ runner.temp }}"/design/. "$OUT/design/screens/"
           cp Localization/keys.json "$OUT/ios/Localization/keys.json"
           cd "$OUT"
           git init -q

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%lld doses logged on this course.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld dawki zapisane w tej kuracji.</string>
+			<key>many</key>
+			<string>%lld dawek zapisanych w tej kuracji.</string>
+			<key>one</key>
+			<string>%lld dawka zapisana w tej kuracji.</string>
+			<key>other</key>
+			<string>%lld dawki zapisanej w tej kuracji.</string>
+		</dict>
+	</dict>
+	<key>%lld patterns found in your log.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Znaleziono %lld wzorce w dzienniku.</string>
+			<key>many</key>
+			<string>Znaleziono %lld wzorców w dzienniku.</string>
+			<key>one</key>
+			<string>Znaleziono %lld wzorzec w dzienniku.</string>
+			<key>other</key>
+			<string>Znaleziono %lld wzorca w dzienniku.</string>
+		</dict>
+	</dict>
+</dict>
+</plist>
