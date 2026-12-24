@@ -1,0 +1,164 @@
+{
+ "da": {
+  "five": "En oversigt klar\ntil din læge",
+  "four": "Ferritin og hæmoglobin\nover tid",
+  "one": "Taget dit jern?\nSe, hvornår kaffen er okay",
+  "seven": "Hver dag, hver anden dag\neller valgte dage",
+  "six": "Dine intervaller,\nsom du har fået at vide",
+  "three": "Hver dosis\ni én kalender",
+  "two": "Ti sekunder om ugen:\nhvordan du havde det"
+ },
+ "de": {
+  "five": "Eine Übersicht\nfür den Arzttermin",
+  "four": "Ferritin und Hämoglobin\nim Verlauf",
+  "one": "Eisen genommen?\nWann geht wieder Kaffee?",
+  "seven": "Täglich, jeden zweiten Tag\noder an gewählten Tagen",
+  "six": "Deine Abstände, so wie\nes dir gesagt wurde",
+  "three": "Jede Dosis\nin einem Kalender",
+  "two": "Zehn Sekunden pro Woche:\nwie es dir ging"
+ },
+ "es": {
+  "five": "Un resumen listo\npara tu médico",
+  "four": "Ferritina y hemoglobina\na lo largo del tiempo",
+  "one": "¿Tomaste el hierro? Mira\ncuándo vuelve el café",
+  "seven": "A diario, en días alternos\no los días que elijas",
+  "six": "Tus intervalos, tal como\nte indicaron",
+  "three": "Cada dosis\nen un solo calendario",
+  "two": "Diez segundos a la semana:\ncómo te sentiste"
+ },
+ "fi": {
+  "five": "Yhteenveto valmiina\nlääkärillesi",
+  "four": "Ferritiini ja hemoglobiini\najan mittaan",
+  "one": "Otitko raudan? Näe,\nmilloin kahvi taas sopii",
+  "seven": "Joka päivä, joka toinen\ntai valittuina päivinä",
+  "six": "Välisi juuri niin\nkuin sinua ohjeistettiin",
+  "three": "Jokainen annos\nyhdessä kalenterissa",
+  "two": "10 sekuntia viikossa:\nmillainen olo oli"
+ },
+ "fr": {
+  "five": "Un résumé prêt\npour votre médecin",
+  "four": "Ferritine et hémoglobine\nau fil du temps",
+  "one": "Fer pris ? Voyez quand\nle café redevient possible",
+  "seven": "Chaque jour, un jour sur\ndeux ou jours choisis",
+  "six": "Vos intervalles, réglés\ncomme on vous l'a dit",
+  "three": "Chaque prise\nsur un seul calendrier",
+  "two": "Dix secondes par semaine :\ncomment ça allait"
+ },
+ "it": {
+  "five": "Un riepilogo pronto\nper il tuo medico",
+  "four": "Ferritina ed emoglobina\nnel tempo",
+  "one": "Preso il ferro? Guarda\nquando torna il caffè",
+  "seven": "Ogni giorno, a giorni\nalterni o in giorni scelti",
+  "six": "I tuoi intervalli, come\nti è stato indicato",
+  "three": "Ogni dose\nin un unico calendario",
+  "two": "Dieci secondi a settimana:\ncom'è andata"
+ },
+ "ja": {
+  "five": "医師に見せる\nまとめを用意",
+  "four": "フェリチンとヘモグロビン\n推移がひと目で",
+  "one": "鉄剤を飲んだら\nコーヒーはいつから？",
+  "seven": "毎日、1日おき\n選んだ曜日でも",
+  "six": "言われたとおりに\n間隔を設定",
+  "three": "すべての服用を\nひとつのカレンダーに",
+  "two": "週に10秒\n体調をふり返る"
+ },
+ "ko": {
+  "five": "의사에게 보여 줄\n요약이 준비돼요",
+  "four": "페리틴과 헤모글로빈\n변화를 한눈에",
+  "one": "철분제 드셨나요?\n커피는 언제부터?",
+  "seven": "매일, 격일\n또는 선택한 요일",
+  "six": "안내받은 대로\n내 간격 설정",
+  "three": "모든 복용을\n캘린더 하나에",
+  "two": "일주일에 10초\n컨디션 돌아보기"
+ },
+ "nb": {
+  "five": "En oversikt klar\ntil legen din",
+  "four": "Ferritin og hemoglobin\nover tid",
+  "one": "Tatt jernet? Se når\nkaffe er greit igjen",
+  "seven": "Hver dag, annenhver dag\neller valgte dager",
+  "six": "Dine intervaller,\nslik du har fått beskjed",
+  "three": "Hver dose\ni én kalender",
+  "two": "Ti sekunder i uken:\nhvordan du hadde det"
+ },
+ "nl": {
+  "five": "Een overzicht, klaar\nvoor je arts",
+  "four": "Ferritine en hemoglobine\ndoor de tijd",
+  "one": "IJzer ingenomen? Zie\nwanneer koffie weer kan",
+  "seven": "Elke dag, om de dag\nof op gekozen dagen",
+  "six": "Je tussenpozen, ingesteld\nzoals je is verteld",
+  "three": "Elke dosis\nin één kalender",
+  "two": "Tien seconden per week:\nhoe je je voelde"
+ },
+ "pl": {
+  "five": "Podsumowanie gotowe\ndla lekarza",
+  "four": "Ferrytyna i hemoglobina\nw czasie",
+  "one": "Żelazo przyjęte? Zobacz,\nkiedy znów można kawę",
+  "seven": "Codziennie, co drugi dzień\nlub w wybrane dni",
+  "six": "Twoje odstępy, ustawione\nwedług zaleceń",
+  "three": "Każda dawka\nw jednym kalendarzu",
+  "two": "10 sekund w tygodniu:\nTwoje samopoczucie"
+ },
+ "pt-BR": {
+  "five": "Um resumo pronto\npara seu médico",
+  "four": "Ferritina e hemoglobina\nao longo do tempo",
+  "one": "Tomou o ferro?\nVeja quando o café volta",
+  "seven": "Todo dia, dia sim, dia não\nou em dias escolhidos",
+  "six": "Seus intervalos, do jeito\nque orientaram você",
+  "three": "Todas as doses\nem um só calendário",
+  "two": "Dez segundos por semana:\ncomo você se sentiu"
+ },
+ "pt-PT": {
+  "five": "Um resumo pronto\npara o seu médico",
+  "four": "Ferritina e hemoglobina\nao longo do tempo",
+  "one": "Tomou o ferro?\nVeja quando o café volta",
+  "seven": "Todos os dias, dia sim,\ndia não ou dias escolhidos",
+  "six": "Os seus intervalos,\ncomo lhe foi indicado",
+  "three": "Todas as doses\nnum só calendário",
+  "two": "Dez segundos por semana:\ncomo se sentiu"
+ },
+ "ru": {
+  "five": "Сводка для врача\nуже готова",
+  "four": "Ферритин и гемоглобин\nв динамике",
+  "one": "Приняли железо? Видно,\nкогда снова можно кофе",
+  "seven": "Каждый день, через день\nили по выбранным дням",
+  "six": "Ваши интервалы — так,\nкак вам сказали",
+  "three": "Каждая доза\nв одном календаре",
+  "two": "Десять секунд в неделю:\nкак вы себя чувствовали"
+ },
+ "sv": {
+  "five": "En sammanfattning\nklar för din läkare",
+  "four": "Ferritin och hemoglobin\növer tid",
+  "one": "Tagit ditt järn? Se när\nkaffet är okej igen",
+  "seven": "Varje dag, varannan dag\neller valda dagar",
+  "six": "Dina mellanrum, inställda\nsom du har fått veta",
+  "three": "Alla doser\ni en och samma kalender",
+  "two": "Tio sekunder i veckan:\nhur du har mått"
+ },
+ "tr": {
+  "five": "Doktorunuz için\nhazır bir özet",
+  "four": "Ferritin ve hemoglobin\nzaman içinde",
+  "one": "Demirinizi aldınız mı?\nKahve ne zaman, görün",
+  "seven": "Her gün, gün aşırı\nveya seçilen günler",
+  "six": "Aralarınız, size\nsöylendiği gibi",
+  "three": "Her doz\ntek takvimde",
+  "two": "Haftada on saniye:\nnasıl hissettiniz"
+ },
+ "zh-Hans": {
+  "five": "给医生的摘要\n随时备好",
+  "four": "铁蛋白和血红蛋白\n变化趋势",
+  "one": "服了铁剂？\n何时能喝咖啡一目了然",
+  "seven": "每天、隔天\n或指定日期",
+  "six": "您的间隔\n按医嘱设定",
+  "three": "每次服药\n尽在一张日历",
+  "two": "每周十秒\n记下这周的感受"
+ },
+ "zh-Hant": {
+  "five": "給醫師的摘要\n隨時備妥",
+  "four": "鐵蛋白和血紅素\n變化趨勢",
+  "one": "服了鐵劑？\n何時能喝咖啡一目了然",
+  "seven": "每天、隔天\n或指定日",
+  "six": "您的間隔\n依醫囑設定",
+  "three": "每次服藥\n都在一份行事曆",
+  "two": "每週十秒\n記下這週的感受"
+ }
+}
