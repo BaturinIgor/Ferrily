@@ -19,8 +19,8 @@ Nothing here is switched on. Prices, the submission and any spending wait for Ig
 ## At release
 
 6. **Free where the people are**: answer real questions with the app as a footnote, not an advert, in
-   r/Anemic (≈60k members), r/irondeficiency, r/Menorrhagia, r/pregnant, r/bloodDonors, Facebook groups
-   "The Iron Protocol" and "Iron Deficiency / Anaemia Support". One honest "I built this because…" post per
+   r/Anemic, r/irondeficiency, r/Menorrhagia, r/pregnant, r/bloodDonors, Facebook support groups for iron deficiency and anaemia.
+   One honest "I built this because…" post per
    community, where its rules allow it. Igor posts under his own name; drafts are prepared for him.
 7. **A web page that ranks**: `ferrily` site (GitHub Pages) with plain pages "How long after iron can I drink
    coffee?", "Iron every other day: how to remember", each citing the public leaflets, with the App Store badge.
