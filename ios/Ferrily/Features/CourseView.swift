@@ -19,6 +19,12 @@ struct CourseView: View {
     @State private var feeling = Feeling.energy
     @State private var sheet: Sheet? = Demo.screen == "test" ? .test : nil
     @State private var store = PlusStore.shared
+    @State private var openDay: OpenDay?
+
+    private struct OpenDay: Identifiable {
+        let date: Date
+        var id: Date { date }
+    }
 
     private enum Sheet: String, Identifiable {
         case test, checkIn, paywall
@@ -42,6 +48,7 @@ struct CourseView: View {
             }
             .background(Palette.bg)
             .navigationTitle("Course")
+            .sheet(item: $openDay) { DaySheet(day: $0.date, plan: plan) }
             .sheet(item: $sheet) { sheet in
                 switch sheet {
                 case .test: AddBloodTestView(marker: marker, unit: tests.first { $0.marker == marker }?.unit)
@@ -96,6 +103,7 @@ struct CourseView: View {
                 }
             }
             legend
+            Text("Tap a day to see or fix what was logged.").font(.caption).foregroundStyle(Palette.muted)
         }
     }
 
@@ -113,19 +121,23 @@ struct CourseView: View {
     private func dayCell(_ day: Date?, history: History) -> some View {
         if let day {
             let status = history.status(of: day)
-            Text(verbatim: "\(calendar.component(.day, from: day))")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(textColor(status))
-                .frame(maxWidth: .infinity, minHeight: 36)
-                .background(fillColor(status), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .overlay {
-                    if status == .open {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Palette.accent, lineWidth: 2)
+            Button { openDay = OpenDay(date: day) } label: {
+                Text(verbatim: "\(calendar.component(.day, from: day))")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(textColor(status))
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .background(fillColor(status), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay {
+                        if status == .open {
+                            RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Palette.accent, lineWidth: 2)
+                        }
                     }
-                }
-                .accessibilityLabel(Text(verbatim: "\(day.formatted(date: .abbreviated, time: .omitted)), \(status.label)"))
+            }
+            .buttonStyle(.plain)
+            .disabled(status == .outside)
+            .accessibilityLabel(Text(verbatim: "\(day.formatted(date: .abbreviated, time: .omitted)), \(status.label)"))
         } else {
-            Color.clear.frame(maxWidth: .infinity, minHeight: 36).accessibilityHidden(true)
+            Color.clear.frame(maxWidth: .infinity, minHeight: 40).accessibilityHidden(true)
         }
     }
 

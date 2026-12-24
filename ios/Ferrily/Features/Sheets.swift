@@ -160,3 +160,110 @@ struct WidgetHelpView: View {
         .presentationDetents([.medium, .large])
     }
 }
+
+/// A logged time the user wants to correct: they took it earlier than they tapped.
+struct TimeEdit: Identifiable {
+    let id = UUID()
+    let title: String
+    let date: Date
+    let save: (Date) -> Void
+}
+
+struct TimeEditSheet: View {
+    let edit: TimeEdit
+    @Environment(\.dismiss) private var dismiss
+    @State private var date = Date()
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: Metrics.gap) {
+                DatePicker("When", selection: $date, in: Calendar.current.startOfDay(for: edit.date)...max(Date(), edit.date),
+                           displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.wheel)
+                    .labelsHidden()
+                Button("Save") {
+                    edit.save(date)
+                    dismiss()
+                }
+                .buttonStyle(FilledButton())
+                Spacer(minLength: 0)
+            }
+            .screen()
+            .background(Palette.bg)
+            .navigationTitle(Text(verbatim: edit.title))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            }
+            .onAppear { date = edit.date }
+        }
+        .presentationDetents([.medium])
+    }
+}
+
+/// One past day from the calendar: what was planned, what was logged, and a way to fix it.
+struct DaySheet: View {
+    let day: Date
+    let plan: Plan
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Query(filter: #Predicate<DoseLog> { $0.deletedAt == nil }) private var doseLogs: [DoseLog]
+
+    private var journal: Journal { Journal(context: context) }
+
+    var body: some View {
+        let calendar = Calendar.current
+        let key = DayKey.of(day, calendar: calendar)
+        let planned = plan.timeline.doses(on: day, calendar: calendar)
+        let logs = doseLogs.filter { $0.day == key }
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Metrics.gap) {
+                    if planned.isEmpty && logs.isEmpty {
+                        Text("No iron was planned for this day.").foregroundStyle(Palette.muted)
+                    }
+                    ForEach(planned) { dose in
+                        Card { row(dose, log: logs.first { $0.slot == dose.slot }) }
+                    }
+                    ForEach(logs.filter { $0.slot == DoseRecord.extraSlot }) { log in
+                        Card {
+                            HStack {
+                                Text("Extra iron, \(log.takenAt?.clock ?? "")").foregroundStyle(Palette.ink)
+                                Spacer()
+                                Button("Remove") { journal.remove(log) }.buttonStyle(QuietButton())
+                            }
+                        }
+                    }
+                }
+                .screen()
+            }
+            .background(Palette.bg)
+            .navigationTitle(Text(day, format: .dateTime.weekday(.wide).day().month(.wide)))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    @ViewBuilder
+    private func row(_ dose: PlannedDose, log: DoseLog?) -> some View {
+        Text("Iron planned for \(dose.at.clock)").font(.headline).foregroundStyle(Palette.ink)
+        if let log {
+            HStack {
+                if let taken = log.takenAt { Text("Taken at \(taken.clock)") } else { Text("Skipped") }
+                Spacer()
+                Button("Remove") { journal.remove(log) }.buttonStyle(QuietButton())
+            }
+            .foregroundStyle(Palette.muted)
+        } else {
+            Text("Not logged").foregroundStyle(Palette.muted)
+            HStack(spacing: 10) {
+                Button("I took it") { journal.log(dose, takenAt: min(dose.at, Date())) }.buttonStyle(FilledButton())
+                Button("I skipped it") { journal.log(dose, takenAt: nil) }.buttonStyle(QuietButton())
+            }
+        }
+    }
+}

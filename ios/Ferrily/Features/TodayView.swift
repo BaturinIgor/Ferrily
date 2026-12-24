@@ -20,6 +20,7 @@ struct TodayView: View {
     @State private var confirmingEarly = false
     @State private var milestone: CourseStats.Milestone?
     @State private var canAskForReminders = false
+    @State private var editing: TimeEdit?
 
     private enum Sheet: String, Identifiable {
         case effect, checkIn, widgetHelp
@@ -40,6 +41,7 @@ struct TodayView: View {
             case .widgetHelp: WidgetHelpView()
             }
         }
+        .sheet(item: $editing) { TimeEditSheet(edit: $0) }
         .sensoryFeedback(.success, trigger: doseLogs.count)
         .task {
             guard !Demo.isOn else { return }
@@ -301,15 +303,21 @@ struct TodayView: View {
         return Card {
             Text("Logged today").font(.headline).foregroundStyle(Palette.ink)
             ForEach(doses) { log in
-                logRow(log.takenAt.map { String(localized: "Iron, \($0.clock)") } ?? String(localized: "Iron skipped")) {
+                logRow(log.takenAt.map { String(localized: "Iron, \($0.clock)") } ?? String(localized: "Iron skipped"),
+                       edit: log.takenAt.map { taken in
+                           TimeEdit(title: String(localized: "Iron"), date: taken) { log.takenAt = $0; journal.save() }
+                       }) {
                     journal.remove(log)
                 }
             }
             ForEach(intakes) { log in
-                logRow("\(log.intake?.item.label ?? ""), \(log.at.clock)") { journal.remove(log) }
+                logRow("\(log.intake?.item.label ?? ""), \(log.at.clock)",
+                       edit: TimeEdit(title: log.intake?.item.label ?? "", date: log.at) { log.at = $0; journal.save() }) {
+                    journal.remove(log)
+                }
             }
             ForEach(effects) { log in
-                logRow("\(log.record?.kind.label ?? ""), \(SeverityLabel.text(log.severity))") { journal.remove(log) }
+                logRow("\(log.record?.kind.label ?? ""), \(SeverityLabel.text(log.severity))", edit: nil) { journal.remove(log) }
             }
             if doses.isEmpty && intakes.isEmpty && effects.isEmpty {
                 Text("Nothing yet").foregroundStyle(Palette.muted)
@@ -321,10 +329,16 @@ struct TodayView: View {
         }
     }
 
-    private func logRow(_ text: String, undo: @escaping () -> Void) -> some View {
-        HStack {
+    private func logRow(_ text: String, edit: TimeEdit?, undo: @escaping () -> Void) -> some View {
+        HStack(spacing: 4) {
             Text(verbatim: text).foregroundStyle(Palette.ink)
             Spacer()
+            if let edit {
+                Button { editing = edit } label: {
+                    Image(systemName: "clock.arrow.circlepath").foregroundStyle(Palette.accent).frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(Text("Change the time: \(text)"))
+            }
             Button("Undo", action: undo)
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
                 .frame(minWidth: 44, minHeight: 44)
