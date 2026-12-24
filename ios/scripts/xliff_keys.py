@@ -28,6 +28,7 @@ def main(folder, out):
                                          "note": (note.text or "") if note is not None else ""}
             if units:
                 files.setdefault(name, {}).update(units)
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(files, f, ensure_ascii=False, indent=1, sort_keys=True)
         f.write("\n")

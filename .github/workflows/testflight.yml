@@ -12,6 +12,9 @@ name: TestFlight
 
 on:
   workflow_dispatch:
+  # Pushing a commit to the testflight branch uploads it.
+  push:
+    branches: [testflight]
 
 concurrency:
   group: testflight
@@ -19,7 +22,7 @@ concurrency:
 
 jobs:
   upload:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 45
     defaults:
       run:
