@@ -12,16 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Logic tests on Linux: quick and cheap, so a mistake shows before a Mac is used.
-  logic:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - run: swift test
-
   build-and-test:
-    needs: logic
     runs-on: macos-15
     timeout-minutes: 30
     defaults:

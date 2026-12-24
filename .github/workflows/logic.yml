@@ -1,0 +1,14 @@
+name: Logic
+
+# Logic tests on Linux: quick and cheap, on every push.
+on:
+  push:
+    paths: ['ios/Ferrily/Model/**', 'ios/FerrilyTests/**', 'Package.swift', '.github/workflows/logic.yml']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
