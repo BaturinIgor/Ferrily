@@ -8,15 +8,20 @@ struct SourcesView: View {
         let id: String
         let item: String
         let text: String
-        let links: [(String, String)]
+        let links: [Link]
     }
 
-    private static let nhs = ("NHS (UK): Ferrous sulfate", "https://www.nhs.uk/medicines/ferrous-sulfate/how-and-when-to-take-ferrous-sulfate/")
-    private static let smpc = ("UK product information (emc)", "https://www.medicines.org.uk/emc/product/2623/smpc")
-    private static let tardyferon = ("Tardyferon leaflet (Germany)",
-                                     "https://www.apotheken-umschau.de/medikamente/beipackzettel/tardyferon-depot-eisenii-sulfat-80-mg-retardtab-15746892.html")
-    private static let goodrx = ("GoodRx (US): iron interactions", "https://www.goodrx.com/classes/iron-supplements/interactions")
-    private static let pmda = ("PMDA (Japan): cefdinir label", "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/530258_3222013D1059_3_03")
+    private struct Link: Identifiable {
+        let title: String
+        let address: String
+        var id: String { address }
+    }
+
+    private static let nhs = Link(title: "NHS (UK): Ferrous sulfate", address: "https://www.nhs.uk/medicines/ferrous-sulfate/how-and-when-to-take-ferrous-sulfate/")
+    private static let smpc = Link(title: "UK product information (emc)", address: "https://www.medicines.org.uk/emc/product/2623/smpc")
+    private static let tardyferon = Link(title: "Tardyferon leaflet (Germany)", address: "https://www.apotheken-umschau.de/medikamente/beipackzettel/tardyferon-depot-eisenii-sulfat-80-mg-retardtab-15746892.html")
+    private static let goodrx = Link(title: "GoodRx (US): iron interactions", address: "https://www.goodrx.com/classes/iron-supplements/interactions")
+    private static let pmda = Link(title: "PMDA (Japan): cefdinir label", address: "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/530258_3222013D1059_3_03")
 
     private var sources: [Source] {
         [
@@ -55,9 +60,9 @@ struct SourcesView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: source.item).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
                         Text(verbatim: source.text).font(.subheadline).foregroundStyle(Palette.muted)
-                        ForEach(source.links, id: \.1) { link in
-                            Button { if let url = URL(string: link.1) { openURL(url) } } label: {
-                                Text(verbatim: link.0).font(.footnote.weight(.semibold)).frame(minHeight: 32)
+                        ForEach(source.links) { link in
+                            Button { if let url = URL(string: link.address) { openURL(url) } } label: {
+                                Text(verbatim: link.title).font(.footnote.weight(.semibold)).frame(minHeight: 32)
                             }
                         }
                     }

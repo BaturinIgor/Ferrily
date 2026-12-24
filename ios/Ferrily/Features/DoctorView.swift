@@ -100,17 +100,17 @@ struct DoctorView: View {
         let calendar = Calendar.current
         let span = since.map { max(1, (calendar.dateComponents([.day], from: calendar.startOfDay(for: $0), to: now).day ?? 0) + 1) } ?? days
         let doses = DoseRecord.merged(doseLogs.map(\.record))
-        let visit = VisitReport.make(days: span, started: plan.createdAt, timeline: plan.timeline, rules: plan.rules, doses: doses,
+        let summary = VisitReport.make(days: span, started: plan.createdAt, timeline: plan.timeline, rules: plan.rules, doses: doses,
                                      intakes: intakeLogs.compactMap(\.intake), effects: effectLogs.compactMap(\.record),
                                      now: now, calendar: calendar)
         let history = History(timeline: plan.timeline, doses: doses, started: plan.createdAt, now: now, calendar: calendar)
-        let dayCount = (calendar.dateComponents([.day], from: visit.from, to: calendar.startOfDay(for: now)).day ?? 0) + 1
-        let days = (0..<dayCount).compactMap { calendar.date(byAdding: .day, value: $0, to: visit.from) }
-        return ReportData(visit: visit, days: days.map { history.status(of: $0) },
-                          tests: tests.map(\.record).filter { $0.at >= visit.from },
+        let dayCount = (calendar.dateComponents([.day], from: summary.from, to: calendar.startOfDay(for: now)).day ?? 0) + 1
+        let dates = (0..<dayCount).compactMap { calendar.date(byAdding: .day, value: $0, to: summary.from) }
+        return ReportData(visit: summary, days: dates.map { history.status(of: $0) },
+                          tests: tests.map(\.record).filter { $0.at >= summary.from },
                           allTests: tests.map(\.record),
-                          checkIns: checkIns.map(\.record).filter { $0.at >= visit.from },
-                          notes: effectLogs.filter { !$0.note.isEmpty && $0.at >= visit.from }.map { "\($0.record?.kind.label ?? ""): \($0.note)" })
+                          checkIns: checkIns.map(\.record).filter { $0.at >= summary.from },
+                          notes: effectLogs.filter { !$0.note.isEmpty && $0.at >= summary.from }.map { "\($0.record?.kind.label ?? ""): \($0.note)" })
     }
 
     private func makePDF() {

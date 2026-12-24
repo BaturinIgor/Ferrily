@@ -64,6 +64,12 @@ jobs:
             -resultBundlePath TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             | tee xcodebuild.log | grep -E "error:|warning: .*Ferrily|Test Case .* (passed|failed)|Executed|TEST (SUCCEEDED|FAILED)|BUILD (SUCCEEDED|FAILED)" || (tail -200 xcodebuild.log; exit 1)
+      - name: List the strings the compiler found
+        if: github.event_name != 'pull_request'
+        run: |
+          xcodebuild -exportLocalizations -project Ferrily.xcodeproj -localizationPath "${{ runner.temp }}/loc" \
+            -exportLanguage en CODE_SIGNING_ALLOWED=NO > export.log 2>&1 || { tail -60 export.log; exit 1; }
+          python3 scripts/xliff_keys.py "${{ runner.temp }}/loc" Localization/keys.json
       - name: Take a picture of every screen
         if: github.event_name != 'pull_request'
         env:
@@ -87,7 +93,7 @@ jobs:
           cd ..
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add design/screens
+          git add design/screens ios/Localization/keys.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Screens: $(ls design/screens/*.png | wc -l | tr -d ' ') pictures [skip ci]"
           git push origin HEAD:${{ github.head_ref || github.ref_name }}

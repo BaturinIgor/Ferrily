@@ -84,10 +84,21 @@ final class StoreTests: XCTestCase {
 
         let second = try journal()
         try second.replaceAll(with: snapshot)
-        XCTAssertEqual(second.snapshot(), snapshot)
+        XCTAssertEqual(sorted(second.snapshot()), sorted(snapshot))
 
         let file = try BackupFile.decode(BackupFile.encode(snapshot, at: Date()))
-        XCTAssertEqual(file.data, snapshot)
+        XCTAssertEqual(sorted(file.data), sorted(snapshot))
+    }
+
+    /// Rows come back from the store in any order.
+    private func sorted(_ s: Snapshot) -> Snapshot {
+        var s = s
+        s.doses.sort { $0.id.uuidString < $1.id.uuidString }
+        s.intakes.sort { $0.id.uuidString < $1.id.uuidString }
+        s.effects.sort { $0.id.uuidString < $1.id.uuidString }
+        s.tests.sort { $0.id.uuidString < $1.id.uuidString }
+        s.checkIns.sort { $0.id.uuidString < $1.id.uuidString }
+        return s
     }
 
     func testRestoreKeepsACopyOfWhatWasThere() throws {
@@ -97,7 +108,7 @@ final class StoreTests: XCTestCase {
         let copies = LocalCopies(directory: directory)
         defer { try? FileManager.default.removeItem(at: directory) }
 
-        try DataSafety.restore(Snapshot.empty, journal: journal, copies: copies)
+        try DataSafety.restore(Snapshot(), journal: journal, copies: copies)
         XCTAssertNil(journal.plan)
         XCTAssertEqual(copies.list().map(\.reason), [.beforeRestore])
         let kept = try copies.read(try XCTUnwrap(copies.list().first))

@@ -13,18 +13,25 @@ struct GlanceText {
     init(_ state: GlanceState?) {
         switch state {
         case .window(_, let until):
-            (caption, time, symbol, canTake) = ("Gap ends", until, "cup.and.saucer.fill", false)
+            self.init(caption: "Gap ends", time: until, symbol: "cup.and.saucer.fill", canTake: false)
         case .blocked(let until):
-            (caption, time, symbol, canTake) = ("Iron from", until, "hourglass", true)
+            self.init(caption: "Iron from", time: until, symbol: "hourglass", canTake: true)
         case .takeNow:
-            (caption, time, symbol, canTake) = ("Time for iron", nil, "pills.fill", true)
+            self.init(caption: "Time for iron", time: nil, symbol: "pills.fill", canTake: true)
         case .next(let date):
-            (caption, time, symbol, canTake) = ("Next iron", date, "clock", false)
+            self.init(caption: "Next iron", time: date, symbol: "clock", canTake: false)
         case .nothingPlanned:
-            (caption, time, symbol, canTake) = ("No iron today", nil, "moon.zzz.fill", false)
+            self.init(caption: "No iron today", time: nil, symbol: "moon.zzz.fill", canTake: false)
         case nil:
-            (caption, time, symbol, canTake) = ("Open Ferrily to set up", nil, "circle.dashed", false)
+            self.init(caption: "Open Ferrily to set up", time: nil, symbol: "circle.dashed", canTake: false)
         }
+    }
+
+    private init(caption: LocalizedStringKey, time: Date?, symbol: String, canTake: Bool) {
+        self.caption = caption
+        self.time = time
+        self.symbol = symbol
+        self.canTake = canTake
     }
 }
 

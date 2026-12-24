@@ -38,12 +38,13 @@ extension Journal {
     /// Replaces everything with a snapshot in one save. On an error the store is left exactly as it was.
     func replaceAll(with s: Snapshot) throws {
         do {
-            try context.delete(model: Plan.self)
-            try context.delete(model: DoseLog.self)
-            try context.delete(model: IntakeLog.self)
-            try context.delete(model: EffectLog.self)
-            try context.delete(model: BloodTest.self)
-            try context.delete(model: CheckIn.self)
+            // Row by row, not a batch delete: these stay in the context, so a failed save rolls all of it back.
+            all(Plan.self).forEach(context.delete)
+            all(DoseLog.self).forEach(context.delete)
+            all(IntakeLog.self).forEach(context.delete)
+            all(EffectLog.self).forEach(context.delete)
+            all(BloodTest.self).forEach(context.delete)
+            all(CheckIn.self).forEach(context.delete)
             if let p = s.plan {
                 let plan = Plan()
                 plan.createdAt = p.createdAt
