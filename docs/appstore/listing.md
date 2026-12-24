@@ -2,16 +2,16 @@
 
 Not submitted. Igor approves the texts, prices and the submission.
 
-**Name (30):** Ferrily: Iron Tablet Timer
+**Name (30):** Ferrily: Iron Tracker & Anemia
 
-**Subtitle (30):** Coffee gap, reminders, log
+**Subtitle (30):** Supplement reminder, ferritin
 
 **Category:** Medical. Secondary: Health & Fitness.
 
 **Age rating:** 4+ (medical information: infrequent).
 
 **Keywords (100):**
-iron,ferrous,anemia,ferritin,supplement,pill,reminder,tracker,coffee,tea,dairy,dose,every other day
+pill,vitamin,low,hemoglobin,anaemia,deficiency,tablet,coffee,timer,log,blood,test,dose,medication,intake
 
 **Promotional text (170):**
 Took your iron? Ferrily shows when the gap you set is over, on the dial, on your Lock Screen and in a widget. No
