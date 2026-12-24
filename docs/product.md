@@ -1,4 +1,4 @@
-# Ferrily: product brief (draft for review, 24 Dec 2026)
+# Ferrily: product brief
 
 ## Who it is for
 Adults who were told to take oral iron (mostly women 18–50: heavy periods, pregnancy and after, vegetarians,
@@ -22,33 +22,61 @@ A 24-hour dial. The glowing arc is the time to keep clear around iron. Centre: t
 ("Coffee from 12:10", "Take your iron", "No iron today"). One main button. Below: "Can I have it now?" chips for
 coffee, dairy, calcium and the medicines the user turned on.
 
-## Free
-Dial and answers; schedule (daily, every other day, chosen days, up to 3 times); dose and coffee logging with undo;
-reminders with an "I took it" button; Lock Screen Live Activity counting down the window; small Home and Lock Screen
-widget; Siri "log my iron"; side-effect log; ferritin and hemoglobin log with a chart; 30-day summary to share as
-text; calendar of the current month; tablets left and refill reminder; backup file export and restore; iCloud copy.
+## Decided after the review (24 Dec 2026)
 
-## Ferrily Plus (proposed: $3.99/month, $19.99/year with a free week, $39.99 once)
-1. Day planner: enter when you usually have coffee, breakfast, your thyroid tablet; it shows which times of day
-   keep every gap.
-2. "Last call for coffee" reminder before the window starts.
-3. Doctor report as a PDF with charts, for 90 days or since the last visit.
-4. More lab markers (transferrin saturation, serum iron, TIBC, CRP), notes on results.
-5. Patterns: side effects on iron days vs other days, doses kept apart this fortnight vs the last, weekend misses,
-   usual delay, ferritin change with doses taken in between.
-6. Full history calendar and spreadsheet (CSV) export.
-7. Extra dial colors and a medium widget with the dial.
+Three reviewers read the draft: growth and pricing, a person on iron tablets, App Store rules and medical-device law.
 
-## Retention ideas (to be judged)
-A. The widget, Live Activity and Control Center button make the app the fastest way to answer "coffee yet?" daily.
-B. Course view: "Day 34", doses taken since the last blood test, countdown to the next test the user entered.
-C. A 10-second weekly check-in (energy, breathlessness, hair, restless legs, 1–5), with a trend line, so people
-   see change long before ferritin is retested.
-D. Sunday recap: the week in three numbers.
-E. A streak that counts planned doses kept (rest days keep it; a skip logged on purpose keeps it).
-F. Milestones without points or mascots: first week, first month, first retest logged.
-G. Blood-test reminder the evening before (with "pause iron before the test?" left to the doctor).
-H. Side-effect tips taken from leaflets (take with food if it upsets the stomach, ask the pharmacist).
+### Free, for good
+
+The dial and the gap answers, schedules (every day, every other day, chosen days, up to three times), logging with undo,
+all reminders including the last call, the Lock Screen countdown, widgets, the Control Center button, Siri, side effects,
+every blood marker with its chart, the weekly check-in and its trend, the calendar with full history, course numbers and
+milestones, tablets left, the blood-test date, the 30-day text summary, questions for the doctor, backup file, daily
+copies on the phone, the spreadsheet export, recently deleted.
+
+Why so much: reviews of pill reminders are angry about basics behind a paywall, and a person's own health log must never
+be held back.
+
+### Ferrily Plus
+
+- Fit iron into my day: the planner that finds the times keeping every gap the user set.
+- The report as a PDF, for 90 days or since the last visit.
+- Patterns in the log: counts side by side, never a cause.
+- Three more dial colors, in the app and on widgets.
+
+Proposed prices, not approved by Igor: $4.99 a month, $24.99 a year with a free week, $34.99 once.
+The paywall opens only when the user taps a Plus feature or the Plus row in Plan.
+
+### Retention
+
+- The answer without opening the app: widgets, Lock Screen countdown, Control Center button, "I took it" on the reminder.
+- The course: day number, doses taken (a count that never resets, no streaks), days to the next blood test.
+- The weekly check-in: five ratings in ten seconds, a trend the user can show the doctor. One notification a week.
+- Milestones at the first dose and at 7, 30, 60, 90, 120 and 180 doses.
+- The visit loop: questions list, the next-test date, a reminder the evening before, the summary ready to share.
+- Tablets left, with a reminder about a week before they run out.
+- No guilt: a day is "not logged", never "missed"; nothing resets.
+
+### Left out on purpose
+
+- iCloud sync. App Store guideline 5.1.3(ii) says apps may not store personal health information in iCloud. The models
+  stay CloudKit-compatible; the backup file and the daily copies cover a lost phone.
+- Analytics. Nothing leaves the phone in 1.0.
+- A "pause iron before your test" prompt, reference ranges, any dose suggestion: these would be medical advice.
+- Apple Health: nothing to read or write for iron tablets that is visible to the user.
+
+### Wording rules from the legal review
+
+The app times intervals the user set. It says "the gap you set ends at 12:10", never "you can have coffee now".
+Patterns are "counts from your own log". Blood tests are "your entered results". Every screen with numbers from a
+leaflet names them as starting points to change, and Sources lists where they come from.
+
+### Before release
+
+- Re-read every leaflet source line by line and update the date in Sources.
+- Declare "not a regulated medical device" in App Store Connect.
+- Submit at least two weeks apart from the thyroid app, with different screenshots, icon and listing (guideline 4.3).
+- Trademark search for the name Ferrily.
 
 ## Known competitors
 Ferruna (free + A$49.99/yr, English only, ads and tracking, no ratings), Feratrack (pharma, free, 2 ratings),
