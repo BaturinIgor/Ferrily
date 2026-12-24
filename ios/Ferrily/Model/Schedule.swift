@@ -54,18 +54,9 @@ struct Schedule: Codable, Equatable {
                 .map { PlannedDose(day: key, slot: index, at: $0) }
         }
     }
-
-    /// Doses on the days from `date` on, for `days` days.
-    func upcoming(from date: Date, days: Int, calendar: Calendar) -> [PlannedDose] {
-        let start = calendar.startOfDay(for: date)
-        return (0..<days).flatMap { offset -> [PlannedDose] in
-            guard let day = calendar.date(byAdding: .day, value: offset, to: start) else { return [] }
-            return doses(on: day, calendar: calendar)
-        }
-    }
 }
 
-struct PlannedDose: Equatable, Identifiable {
+struct PlannedDose: Codable, Equatable, Identifiable {
     let day: String
     let slot: Int
     let at: Date

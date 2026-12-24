@@ -1,17 +1,32 @@
 import Foundation
 
 /// One logged dose. `takenAt` is nil when the user skipped it.
-struct DoseRecord: Equatable {
+struct DoseRecord: Codable, Equatable {
     /// Slot for iron taken outside the schedule.
     static let extraSlot = 99
 
     var day: String
     var slot: Int
     var takenAt: Date?
+
+    var id: String { "\(day)-\(slot)" }
+
+    /// Two phones can log the same dose before iCloud brings them together. Taken wins over skipped,
+    /// and the earlier time wins. Extra iron is never merged: each entry is its own.
+    static func merged(_ all: [DoseRecord]) -> [DoseRecord] {
+        var byID: [String: DoseRecord] = [:]
+        var extra: [DoseRecord] = []
+        for record in all {
+            if record.slot == extraSlot { extra.append(record); continue }
+            guard let old = byID[record.id] else { byID[record.id] = record; continue }
+            if let new = record.takenAt, new < (old.takenAt ?? .distantFuture) { byID[record.id] = record }
+        }
+        return (Array(byID.values) + extra).sorted { ($0.day, $0.slot) < ($1.day, $1.slot) }
+    }
 }
 
 /// Coffee, milk or a medicine the user logged.
-struct Intake: Equatable {
+struct Intake: Codable, Equatable {
     var item: AvoidItem
     var at: Date
 }
@@ -42,12 +57,12 @@ struct IronDay: Equatable {
     let nextDose: PlannedDose?
     let answers: [AvoidItem: Answer]
 
-    static func make(schedule: Schedule, rules: [GapRule], doses: [DoseRecord], intakes: [Intake],
+    static func make(timeline: ScheduleTimeline, rules: [GapRule], doses: [DoseRecord], intakes: [Intake],
                      now: Date, calendar: Calendar) -> IronDay {
-        let logged = Set(doses.map { "\($0.day)-\($0.slot)" })
-        let today = schedule.doses(on: now, calendar: calendar)
+        let logged = Set(doses.map(\.id))
+        let today = timeline.doses(on: now, calendar: calendar)
         let pending = today.filter { !logged.contains($0.id) }
-        let nextDose = pending.first ?? schedule.upcoming(from: now, days: 15, calendar: calendar)
+        let nextDose = pending.first ?? timeline.upcoming(from: now, days: 15, calendar: calendar)
             .first { $0.at > now && !logged.contains($0.id) }
         let lastTaken = doses.compactMap(\.takenAt).filter { $0 <= now }.max()
         let active = rules.filter(\.isActive)

@@ -5,7 +5,7 @@ enum SideEffect: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-struct EffectRecord: Equatable {
+struct EffectRecord: Codable, Equatable {
     var kind: SideEffect
     /// 1 mild, 2 moderate, 3 severe.
     var severity: Int
@@ -32,7 +32,7 @@ struct VisitReport: Equatable {
     let effects: [EffectLine]
 
     /// Counts the last `days` days, but nothing before the user started with the app.
-    static func make(days: Int, started: Date, schedule: Schedule, rules: [GapRule], doses: [DoseRecord],
+    static func make(days: Int, started: Date, timeline: ScheduleTimeline, rules: [GapRule], doses: [DoseRecord],
                      intakes: [Intake], effects: [EffectRecord], now: Date, calendar: Calendar) -> VisitReport {
         let today = calendar.startOfDay(for: now)
         let earliest = calendar.date(byAdding: .day, value: -(days - 1), to: today) ?? today
@@ -40,21 +40,16 @@ struct VisitReport: Equatable {
         let fromKey = DayKey.of(from, calendar: calendar), toKey = DayKey.of(now, calendar: calendar)
         let inRange = doses.filter { $0.day >= fromKey && $0.day <= toKey }
         let regular = inRange.filter { $0.slot != DoseRecord.extraSlot }
-        let logged = Set(regular.map { "\($0.day)-\($0.slot)" })
+        let logged = Set(regular.map(\.id))
 
         let count = (calendar.dateComponents([.day], from: from, to: today).day ?? 0) + 1
-        // A dose logged under an earlier schedule still counts, so a schedule change doesn't erase history.
-        let missing = schedule.upcoming(from: from, days: count, calendar: calendar)
+        let missing = timeline.upcoming(from: from, days: count, calendar: calendar)
             .filter { $0.at <= now && $0.at >= started && !logged.contains($0.id) }.count
         let taken = regular.filter { $0.takenAt != nil }.count
 
         let active = rules.filter(\.isActive)
         let takenTimes = inRange.compactMap(\.takenAt)
-        let keptApart = takenTimes.filter { time in
-            !active.contains { rule in
-                intakes.contains { $0.item == rule.item && abs($0.at.timeIntervalSince(time)) < rule.seconds }
-            }
-        }.count
+        let keptApart = takenTimes.filter { isApart($0, intakes: intakes, rules: active) }.count
 
         let recent = effects.filter { $0.at >= from && $0.at <= now }
         let lines = SideEffect.allCases.compactMap { kind -> EffectLine? in
@@ -65,5 +60,11 @@ struct VisitReport: Equatable {
         return VisitReport(from: from, to: now, planned: regular.count + missing, taken: taken,
                            skipped: regular.count - taken, unlogged: missing,
                            extra: inRange.count - regular.count, keptApart: keptApart, effects: lines)
+    }
+
+    static func isApart(_ taken: Date, intakes: [Intake], rules: [GapRule]) -> Bool {
+        !rules.contains { rule in
+            rule.isActive && intakes.contains { $0.item == rule.item && abs($0.at.timeIntervalSince(taken)) < rule.seconds }
+        }
     }
 }

@@ -20,7 +20,7 @@ final class CoreTests: XCTestCase {
 
     private func day(_ schedule: Schedule = Schedule(), rules: [GapRule]? = nil, doses: [DoseRecord] = [],
                      intakes: [Intake] = [], now: Date) -> IronDay {
-        IronDay.make(schedule: schedule, rules: rules ?? coffee, doses: doses, intakes: intakes, now: now, calendar: cal)
+        IronDay.make(timeline: ScheduleTimeline(schedule), rules: rules ?? coffee, doses: doses, intakes: intakes, now: now, calendar: cal)
     }
 
     // MARK: Gaps
@@ -112,13 +112,16 @@ final class CoreTests: XCTestCase {
 
     // MARK: Reminders
 
-    private func plan(_ s: Schedule, doses: [DoseRecord] = [], now: Date) -> ReminderPlan {
-        ReminderPlan.make(schedule: s, rules: coffee, doses: doses, remindDose: true, remindWindow: true, now: now, calendar: cal)
+    private func plan(_ s: Schedule, doses: [DoseRecord] = [], options: ReminderPlan.Options = .init(), now: Date) -> ReminderPlan {
+        ReminderPlan.make(timeline: ScheduleTimeline(s), rules: coffee, doses: doses, options: options, now: now, calendar: cal)
     }
 
     func testRemindersStayBelowTheSystemLimit() {
         let doses = [DoseRecord(day: "2027-01-05", slot: 99, takenAt: at(5, 0))]
-        XCTAssertLessThan(plan(Schedule(times: [480, 840, 1200]), doses: doses, now: at(5, 0, 1)).items.count, 64)
+        let all = ReminderPlan.Options(lastCall: true, tabletsLeft: 1, nextBloodTest: at(9, 9))
+        let items = plan(Schedule(times: [480, 840, 1200]), doses: doses, options: all, now: at(5, 0, 1)).items
+        XCTAssertLessThan(items.count, 64)
+        XCTAssertEqual(items.map(\.at), items.map(\.at).sorted())
     }
 
     func testNoReminderForALoggedDoseAndOneWhenTheWindowEnds() {
@@ -147,7 +150,7 @@ final class CoreTests: XCTestCase {
 
     private func report(_ s: Schedule = Schedule(), started: Date, doses: [DoseRecord] = [], intakes: [Intake] = [],
                         effects: [EffectRecord] = [], now: Date) -> VisitReport {
-        VisitReport.make(days: 30, started: started, schedule: s, rules: coffee, doses: doses, intakes: intakes,
+        VisitReport.make(days: 30, started: started, timeline: ScheduleTimeline(s), rules: coffee, doses: doses, intakes: intakes,
                          effects: effects, now: now, calendar: cal)
     }
 
@@ -176,5 +179,185 @@ final class CoreTests: XCTestCase {
                        EffectRecord(kind: .nausea, severity: 3, at: at(4, 12))]
         XCTAssertEqual(report(started: at(4, 0), effects: effects, now: at(5, 9)).effects,
                        [.init(kind: .nausea, days: 1, worst: 3)])
+    }
+
+    // MARK: Last call, refill, blood test
+
+    func testLastCallComesBeforeTheWindow() {
+        let items = plan(Schedule(), options: .init(dose: false, lastCall: true), now: at(5, 6)).items
+        XCTAssertEqual(items.first, .init(id: "last-call-2027-01-05-0", kind: .lastCall, at: at(5, 7, 45)))
+    }
+
+    func testRefillReminderOnlyWhenLow() {
+        func kinds(_ left: Int?) -> [ReminderPlan.Kind] {
+            plan(Schedule(), options: .init(dose: false, tabletsLeft: left, tabletsPerDose: 2), now: at(5, 12)).items.map(\.kind)
+        }
+        XCTAssertEqual(kinds(14), [.refill])
+        XCTAssertEqual(kinds(15), [])
+        XCTAssertEqual(kinds(nil), [])
+    }
+
+    func testBloodTestReminderTheEveningBefore() {
+        let items = plan(Schedule(), options: .init(dose: false, nextBloodTest: at(9, 8)), now: at(5, 12)).items
+        XCTAssertEqual(items.map(\.at), [at(8, 18)])
+    }
+
+    // MARK: Schedule history
+
+    func testANewScheduleLeavesThePastAlone() {
+        var t = ScheduleTimeline(Schedule(pattern: .everyOtherDay, anchorDay: "2027-01-01"), from: "2027-01-01")
+        t.set(Schedule(), from: "2027-01-05")
+        XCTAssertTrue(t.doses(on: at(4, 12), calendar: cal).isEmpty)
+        XCTAssertEqual(t.doses(on: at(6, 12), calendar: cal).count, 1)
+        t.set(Schedule(times: [480]), from: "2027-01-05")
+        XCTAssertEqual(t.changes.count, 2)
+    }
+
+    func testMergedKeepsTakenOverSkippedAndEveryExtra() {
+        let a = DoseRecord(day: "2027-01-05", slot: 0, takenAt: nil), b = DoseRecord(day: "2027-01-05", slot: 0, takenAt: at(5, 10))
+        let extra = DoseRecord(day: "2027-01-05", slot: 99, takenAt: at(5, 20))
+        XCTAssertEqual(DoseRecord.merged([a, b, extra, extra]), [b, extra, extra])
+        XCTAssertEqual(DoseRecord.merged([b, a]), [b])
+    }
+
+    // MARK: Calendar
+
+    func testDayStatuses() {
+        let doses = [DoseRecord(day: "2027-01-04", slot: 0, takenAt: at(4, 10)), DoseRecord(day: "2027-01-06", slot: 0, takenAt: nil)]
+        let h = History(timeline: ScheduleTimeline(Schedule()), doses: doses, started: at(4, 8), now: at(8, 9), calendar: cal)
+        XCTAssertEqual((3...9).map { h.status(of: at($0, 12)) }, [.outside, .taken, .missed, .skipped, .missed, .open, .outside])
+    }
+
+    func testPartlyTakenAndRestDays() {
+        let s = Schedule(pattern: .everyOtherDay, times: [480, 1200], anchorDay: "2027-01-04")
+        let doses = [DoseRecord(day: "2027-01-04", slot: 0, takenAt: at(4, 8))]
+        let h = History(timeline: ScheduleTimeline(s), doses: doses, started: at(4, 0), now: at(8, 9), calendar: cal)
+        XCTAssertEqual(h.status(of: at(4, 12)), .partly)
+        XCTAssertEqual(h.status(of: at(5, 12)), .rest)
+    }
+
+    func testMonthGridStartsOnTheFirstWeekday() {
+        let weeks = History.weeks(of: at(15, 0), calendar: cal)
+        XCTAssertEqual(weeks.flatMap { $0 }.compactMap { $0 }.count, 31)
+        XCTAssertTrue(weeks.allSatisfy { $0.count == 7 })
+        // 1 January 2027 is a Friday; US weeks start on Sunday.
+        XCTAssertEqual(weeks[0].firstIndex { $0 != nil }, 5)
+    }
+
+    // MARK: Planner
+
+    func testPlannerFindsTheWidestSlot() {
+        let habits = [Habit(item: .coffeeTea, minute: 480), Habit(item: .coffeeTea, minute: 840)]
+        let p = DayPlanner.make(habits: habits, rules: coffee, wake: 420, sleep: 1380)
+        XCTAssertEqual(p.slots, [.init(from: 600, to: 720), .init(from: 960, to: 1380)])
+        XCTAssertEqual(p.best, .init(from: 960, to: 1380))
+    }
+
+    func testPlannerCountsAcrossMidnight() {
+        let p = DayPlanner.make(habits: [Habit(item: .coffeeTea, minute: 30)], rules: coffee, wake: 1200, sleep: 60)
+        XCTAssertEqual(p.slots, [.init(from: 1200, to: 1350)])
+    }
+
+    func testPlannerNamesWhatBlocksADay() {
+        let habits = [Habit(item: .coffeeTea, minute: 480), Habit(item: .coffeeTea, minute: 720)]
+        let p = DayPlanner.make(habits: habits, rules: [GapRule(item: .coffeeTea, minutes: 180, on: true)], wake: 480, sleep: 780)
+        XCTAssertTrue(p.slots.isEmpty)
+        XCTAssertEqual(p.blockers, [.coffeeTea])
+    }
+
+    // MARK: Insights
+
+    private func insights(doses: [DoseRecord], intakes: [Intake] = [], effects: [EffectRecord] = [], tests: [TestRecord] = [],
+                          schedule: Schedule = Schedule(), now: Date) -> [Insight] {
+        Insight.make(timeline: ScheduleTimeline(schedule), rules: coffee, doses: doses, intakes: intakes, effects: effects,
+                     tests: tests, started: at(1, 0), now: now, calendar: cal)
+    }
+
+    private func takenDays(_ days: [Int], hour: Int = 10) -> [DoseRecord] {
+        days.map { DoseRecord(day: String(format: "2027-01-%02d", $0), slot: 0, takenAt: at($0, hour)) }
+    }
+
+    func testEffectsAreCountedOnIronDaysAndOtherDays() {
+        let s = Schedule(pattern: .everyOtherDay, anchorDay: "2027-01-01")
+        let effects = [1, 3, 5, 6].map { EffectRecord(kind: .nausea, severity: 1, at: at($0, 15)) }
+        let out = insights(doses: takenDays([1, 3, 5, 7, 9]), effects: effects, schedule: s, now: at(10, 20))
+        XCTAssertTrue(out.contains(.effectDays(kind: .nausea, ironDays: 3, ofIron: 5, otherDays: 1, ofOther: 5)))
+    }
+
+    func testFerritinChangeUsesOneUnitAndCountsDoses() {
+        let tests = [TestRecord(marker: .ferritin, value: 12, unit: .ngPerML, at: at(1, 9)),
+                     TestRecord(marker: .ferritin, value: 25, unit: .ugPerL, at: at(20, 9))]
+        XCTAssertEqual(insights(doses: takenDays([2, 3]), tests: tests, now: at(21, 9)).first,
+                       .ferritin(from: 12, to: 25, unit: .ugPerL, doses: 2, days: 19))
+    }
+
+    func testUsualDelay() {
+        let out = insights(doses: takenDays(Array(1...8), hour: 11), now: at(9, 9))
+        XCTAssertTrue(out.contains(.usualDelay(minutes: 60, doses: 8)))
+    }
+
+    func testAShortLogGivesNoInsights() {
+        XCTAssertEqual(insights(doses: takenDays([1, 2]), now: at(3, 9)), [])
+    }
+
+    // MARK: Backup
+
+    func testBackupComesBackTheSame() throws {
+        var s = Snapshot()
+        s.plan = .init(createdAt: at(1, 8), medicine: "Iron", dose: "1", timeline: ScheduleTimeline(Schedule()), rules: GapRule.starting,
+                       habits: [Habit(item: .dairy, minute: 480)], wake: 420, sleep: 1380, tabletsLeft: 20, tabletsPerDose: 1,
+                       nextBloodTest: nil, questions: "?")
+        s.doses = [.init(id: UUID(), value: DoseRecord(day: "2027-01-05", slot: 0, takenAt: at(5, 10)), loggedAt: at(5, 10), deletedAt: at(6, 1))]
+        s.tests = [.init(id: UUID(), value: TestRecord(marker: .crp, value: 1.5, unit: .mgPerL, at: at(2, 9)), note: "lab", loggedAt: at(2, 9))]
+        XCTAssertEqual(try BackupFile.decode(BackupFile.encode(s, at: at(7, 7))).data, s)
+    }
+
+    func testBackupRefusesOtherAndNewerFiles() {
+        func error(_ json: String) -> BackupFile.ReadError? {
+            do { _ = try BackupFile.decode(Data(json.utf8)); return nil } catch { return error as? BackupFile.ReadError }
+        }
+        XCTAssertEqual(error("{}"), .notABackup)
+        XCTAssertEqual(error("{\"format\":\"ferrily-backup\",\"formatVersion\":99}"), .newerVersion)
+        XCTAssertEqual(error("{\"format\":\"ferrily-backup\",\"formatVersion\":1}"), .damaged)
+    }
+
+    func testCSVDefusesFormulasAndQuotes() {
+        XCTAssertEqual(CSV.file([["=1+1", "a \"b\""]]), "\"'=1+1\",\"a \"\"b\"\"\"\r\n")
+    }
+
+    // MARK: Widgets
+
+    private func glance(doses: [DoseRecord] = [], intakes: [Intake] = [], now: Date) -> GlanceState {
+        GlanceState.make(GlanceData(timeline: ScheduleTimeline(Schedule()), rules: coffee, doses: doses, intakes: intakes, theme: .ember),
+                         now: now, calendar: cal)
+    }
+
+    func testGlanceStates() {
+        let taken = [DoseRecord(day: "2027-01-05", slot: 0, takenAt: at(5, 10))]
+        XCTAssertEqual(glance(now: at(5, 9)), .next(at(5, 10)))
+        XCTAssertEqual(glance(now: at(5, 10)), .takeNow)
+        XCTAssertEqual(glance(intakes: [Intake(item: .coffeeTea, at: at(5, 9))], now: at(5, 10)), .blocked(until: at(5, 11)))
+        XCTAssertEqual(glance(doses: taken, now: at(5, 11)), .window(taken: at(5, 10), until: at(5, 12)))
+        XCTAssertEqual(glance(doses: taken, now: at(5, 12)), .next(at(6, 10)))
+    }
+
+    // MARK: Colors
+
+    func testTextIsReadableInBothThemes() {
+        typealias H = PaletteHex
+        let pairs: [(String, H.Pair, H.Pair)] = [
+            ("ink/bg", H.ink, H.bg), ("ink/card", H.ink, H.card), ("muted/bg", H.muted, H.bg), ("muted/card", H.muted, H.card),
+            ("accent/card", H.accent, H.card), ("accent/bg", H.accent, H.bg), ("accent/soft", H.accent, H.accentSoft),
+            ("good/card", H.good, H.card), ("good/soft", H.good, H.goodSoft),
+        ]
+        for (name, text, back) in pairs {
+            XCTAssertGreaterThanOrEqual(Contrast.ratio(text.light, back.light), 4.5, "\(name) light")
+            XCTAssertGreaterThanOrEqual(Contrast.ratio(text.dark, back.dark), 4.5, "\(name) dark")
+        }
+        XCTAssertGreaterThanOrEqual(Contrast.ratio(0xFFFFFF, H.fill.light), 4.5)
+        XCTAssertGreaterThanOrEqual(Contrast.ratio(0xFFFFFF, H.fill.dark), 4.5)
+        for theme in DialTheme.allCases {
+            for color in theme.colors { XCTAssertGreaterThanOrEqual(Contrast.ratio(0xFFFFFF, color), 4.5, theme.rawValue) }
+        }
     }
 }
