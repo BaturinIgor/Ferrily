@@ -27,7 +27,7 @@ def pem(raw):
 
 
 def key():
-    for name in ("ASC_PRIVATE_KEY", "P8"):
+    for name in ("ASC_PRIVATE_KEY", "ASC_KEY_P8"):
         raw = os.environ.get(name, "")
         print(f"{name}: {len(raw)} characters, {raw.count(chr(10)) + 1 if raw else 0} lines, header {'yes' if 'BEGIN' in raw else 'no'}")
         if not raw.strip():

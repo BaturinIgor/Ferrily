@@ -20,5 +20,5 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
-          P8: ${{ secrets.P8 }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: python3 tools/asc_bundle_ids.py
