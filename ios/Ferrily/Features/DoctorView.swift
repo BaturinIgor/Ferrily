@@ -88,7 +88,8 @@ struct DoctorView: View {
                     ShareLink(item: pdf) { Label("Share the PDF", systemImage: "square.and.arrow.up") }
                         .buttonStyle(FilledButton())
                 }
-                Button(pdf == nil ? "Make the PDF" : "Make it again") { makePDF() }.buttonStyle(QuietButton())
+                Button { makePDF() } label: { pdf == nil ? Text("Make the PDF") : Text("Make it again") }
+                    .buttonStyle(QuietButton())
             } else {
                 Button("Get the PDF with Plus") { paywall = true }.buttonStyle(QuietButton())
             }
