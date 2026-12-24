@@ -9,11 +9,23 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: 46V47ZSX5V
 targets:
   Ferrily:
     type: application
     platform: iOS
-    sources: [Ferrily]
+    sources:
+      - Ferrily
+      - Shared
+    dependencies:
+      - target: FerrilyWidgets
+    info:
+      path: Ferrily/Info.plist
+      properties:
+        # ferrily://today, ferrily://course and ferrily://plus, from widgets.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.ferrily.app
+            CFBundleURLSchemes: [ferrily]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ferrily.app
@@ -23,7 +35,29 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: "NO"
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.medical
         TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_ENTITLEMENTS: Ferrily/Ferrily.entitlements
+  FerrilyWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - FerrilyWidgets
+      - Shared
+      - Ferrily/Model
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ferrily.app.widgets
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: FerrilyWidgets/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Ferrily
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        # Reads the small copy of the plan that the app leaves for widgets (GlanceStore).
+        CODE_SIGN_ENTITLEMENTS: FerrilyWidgets/FerrilyWidgets.entitlements
   FerrilyTests:
     type: bundle.unit-test
     platform: iOS
@@ -34,11 +68,33 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.ferrily.app.tests
+  FerrilyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [FerrilyUITests]
+    dependencies:
+      - target: Ferrily
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.ferrily.app.uitests
+        TEST_TARGET_NAME: Ferrily
 schemes:
   Ferrily:
     build:
       targets:
         Ferrily: all
         FerrilyTests: [test]
+    run:
+      storeKitConfiguration: StoreKit/Ferrily.storekit
     test:
       targets: [FerrilyTests]
+  Screenshots:
+    build:
+      targets:
+        Ferrily: all
+        FerrilyUITests: [test]
+    run:
+      storeKitConfiguration: StoreKit/Ferrily.storekit
+    test:
+      targets: [FerrilyUITests]

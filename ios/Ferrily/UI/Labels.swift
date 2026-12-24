@@ -64,7 +64,67 @@ extension BloodMarker {
         switch self {
         case .ferritin: return String(localized: "Ferritin")
         case .hemoglobin: return String(localized: "Hemoglobin")
+        case .saturation: return String(localized: "Transferrin saturation")
+        case .iron: return String(localized: "Serum iron")
+        case .tibc: return String(localized: "TIBC")
+        case .crp: return String(localized: "CRP")
         }
+    }
+}
+
+extension Feeling {
+    var label: String {
+        switch self {
+        case .energy: return String(localized: "Energy")
+        case .breath: return String(localized: "Breathing on stairs")
+        case .focus: return String(localized: "Focus")
+        case .sleep: return String(localized: "Sleep")
+        case .legs: return String(localized: "Restless legs")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .energy: return "bolt.fill"
+        case .breath: return "lungs.fill"
+        case .focus: return "scope"
+        case .sleep: return "moon.fill"
+        case .legs: return "figure.walk"
+        }
+    }
+}
+
+extension DialTheme {
+    var label: String {
+        switch self {
+        case .ember: return String(localized: "Ember")
+        case .berry: return String(localized: "Berry")
+        case .forest: return String(localized: "Forest")
+        case .ocean: return String(localized: "Ocean")
+        }
+    }
+}
+
+extension DayStatus {
+    var label: String {
+        switch self {
+        case .taken: return String(localized: "Taken")
+        case .partly: return String(localized: "Partly taken")
+        case .skipped: return String(localized: "Skipped")
+        case .missed: return String(localized: "Not logged")
+        case .rest: return String(localized: "No iron planned")
+        case .open: return String(localized: "Today")
+        case .outside: return ""
+        }
+    }
+}
+
+enum MinuteLabel {
+    /// Minutes after midnight as a clock time. Slots can run past midnight.
+    static func text(_ minute: Int) -> String {
+        let m = ((minute % 1440) + 1440) % 1440
+        let date = Calendar.current.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: Date()) ?? Date()
+        return date.clock
     }
 }
 

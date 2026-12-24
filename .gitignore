@@ -3,3 +3,9 @@
 *.xcodeproj
 DerivedData/
 *.xcresult
+ios/xcodebuild.log
+xcuserdata/
+__pycache__/
+*.p8
+*.p12
+*.mobileprovision

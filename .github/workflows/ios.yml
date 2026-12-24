@@ -3,9 +3,13 @@ name: iOS
 on:
   pull_request:
     paths: ['ios/**', 'Package.swift', '.github/workflows/ios.yml']
+  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, full-app]
     paths: ['ios/**', 'Package.swift', '.github/workflows/ios.yml']
+
+permissions:
+  contents: write
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -14,12 +18,14 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: ios
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
       - name: Use Xcode 26 or later
         run: |
           # The App Store accepts only builds made with the iOS 26 SDK or later.
@@ -27,13 +33,11 @@ jobs:
           [ -n "$X" ] || { ls -d /Applications/Xcode*.app; echo "::error::No Xcode 26 or later on this runner"; exit 1; }
           sudo xcode-select -s "$X"
           xcodebuild -version
-      - name: Show Xcode
-        run: xcodebuild -version
       - name: Generate project
         run: |
           brew install xcodegen
           xcodegen generate
-      - name: Pick a simulator
+      - name: Boot a 6.9-inch iPhone
         id: sim
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c '
@@ -41,11 +45,14 @@ jobs:
           devices = json.load(sys.stdin)["devices"]
           runtimes = sorted((k for k in devices if ".iOS-" in k), key=lambda k: [int(p) for p in k.rsplit(".iOS-", 1)[1].split("-")])
           for rt in reversed(runtimes):
-              phones = [d for d in devices[rt] if d["name"].startswith("iPhone")]
-              if phones:
-                  print(phones[-1]["udid"]); break
+              big = [d for d in devices[rt] if "Pro Max" in d["name"]]
+              if big:
+                  print(big[-1]["udid"]); break
           ')
-          echo "Using simulator $UDID"
+          [ -n "$UDID" ] || { echo "::error::No Pro Max simulator"; exit 1; }
+          scripts/boot_morning.sh "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
       - name: Build and test
         run: |
@@ -57,6 +64,33 @@ jobs:
             -resultBundlePath TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             | tee xcodebuild.log | grep -E "error:|warning: .*Ferrily|Test Case .* (passed|failed)|Executed|TEST (SUCCEEDED|FAILED)|BUILD (SUCCEEDED|FAILED)" || (tail -200 xcodebuild.log; exit 1)
+      - name: Take a picture of every screen
+        if: github.event_name != 'pull_request'
+        env:
+          TEST_RUNNER_DESIGN_DIR: ${{ runner.temp }}/design
+        run: |
+          mkdir -p "$TEST_RUNNER_DESIGN_DIR"
+          xcodebuild test \
+            -project Ferrily.xcodeproj \
+            -scheme Screenshots \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            CODE_SIGNING_ALLOWED=NO \
+            > screenshots.log 2>&1 || { grep -E "error:|failed" screenshots.log | sort -u | head -80; tail -80 screenshots.log; exit 1; }
+          ls "$TEST_RUNNER_DESIGN_DIR" | wc -l
+      - name: Commit the pictures to design/screens
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          DEST="../design/screens"
+          rm -rf "$DEST" && mkdir -p "$DEST"
+          cp "${{ runner.temp }}"/design/*.png "$DEST"/
+          cd ..
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add design/screens
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Screens: $(ls design/screens/*.png | wc -l | tr -d ' ') pictures [skip ci]"
+          git push origin HEAD:${{ github.head_ref || github.ref_name }}
       - name: Upload results
         if: failure()
         uses: actions/upload-artifact@v4
@@ -65,3 +99,4 @@ jobs:
           path: |
             ios/TestResults.xcresult
             ios/xcodebuild.log
+            ios/screenshots.log

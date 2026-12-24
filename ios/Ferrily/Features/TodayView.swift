@@ -1,233 +1,342 @@
 import SwiftData
 import SwiftUI
+import UserNotifications
 
 struct TodayView: View {
     let plan: Plan
 
     @Environment(\.modelContext) private var context
-    @Query(sort: \DoseLog.loggedAt, order: .reverse) private var doseLogs: [DoseLog]
-    @Query(sort: \IntakeLog.at, order: .reverse) private var intakeLogs: [IntakeLog]
-    @Query(sort: \EffectLog.at, order: .reverse) private var effectLogs: [EffectLog]
-    @State private var addingEffect = false
+    @Query(filter: #Predicate<DoseLog> { $0.deletedAt == nil }, sort: \DoseLog.loggedAt, order: .reverse)
+    private var doseLogs: [DoseLog]
+    @Query(filter: #Predicate<IntakeLog> { $0.deletedAt == nil }, sort: \IntakeLog.at, order: .reverse)
+    private var intakeLogs: [IntakeLog]
+    @Query(filter: #Predicate<EffectLog> { $0.deletedAt == nil }, sort: \EffectLog.at, order: .reverse)
+    private var effectLogs: [EffectLog]
+    @Query(filter: #Predicate<BloodTest> { $0.deletedAt == nil }) private var tests: [BloodTest]
+    @Query(filter: #Predicate<CheckIn> { $0.deletedAt == nil }) private var checkIns: [CheckIn]
+
+    @AppStorage("widgetTipDone") private var widgetTipDone = false
+    @State private var sheet: Sheet? = Demo.screen.flatMap(Sheet.init(rawValue:))
     @State private var confirmingEarly = false
+    @State private var milestone: CourseStats.Milestone?
+    @State private var canAskForReminders = false
+
+    private enum Sheet: String, Identifiable {
+        case effect, checkIn, widgetHelp
+        var id: String { rawValue }
+    }
+
+    private var journal: Journal { Journal(context: context) }
+    private var calendar: Calendar { .current }
 
     var body: some View {
-        NavigationStack {
-            TimelineView(.periodic(from: .now, by: 30)) { timeline in
-                content(now: timeline.date)
+        TimelineView(.periodic(from: .now, by: 30)) { timeline in
+            content(now: timeline.date)
+        }
+        .sheet(item: $sheet) { sheet in
+            switch sheet {
+            case .effect: AddEffectView()
+            case .checkIn: CheckInView()
+            case .widgetHelp: WidgetHelpView()
             }
-            .background(Palette.bg)
-            .navigationTitle("Today")
-            .sheet(isPresented: $addingEffect) { AddEffectView() }
+        }
+        .sensoryFeedback(.success, trigger: doseLogs.count)
+        .task {
+            guard !Demo.isOn else { return }
+            canAskForReminders = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined
         }
     }
 
     private func content(now: Date) -> some View {
-        let calendar = Calendar.current
-        let schedule = plan.schedule, rules = plan.rules
-        let day = IronDay.make(schedule: schedule, rules: rules, doses: doseLogs.map(\.record),
-                               intakes: intakeLogs.compactMap(\.intake), now: now, calendar: calendar)
-        let active = rules.filter(\.isActive)
-        // The dial shows the longest food or drink gap: the part of the day to keep clear.
-        let gap = active.filter { !$0.item.isMedicine }.map(\.minutes).max() ?? 0
-        let parts = calendar.dateComponents([.hour, .minute], from: now)
-
-        return ScrollView {
-            VStack(spacing: 16) {
-                DayDial(doseMinutes: dialMinutes(schedule, now: now, calendar: calendar), gap: gap,
-                        nowMinute: (parts.hour ?? 0) * 60 + (parts.minute ?? 0),
-                        summary: String(localized: "The ring shows 24 hours. The colored part is the time to keep clear around iron.")) {
-                    headline(day, now: now)
-                }
-                .frame(maxWidth: 320)
-
-                doseCard(day, now: now, calendar: calendar)
-
-                if !active.isEmpty {
-                    Card {
-                        Text("Can I have it now?").font(.headline)
-                        ForEach(active) { rule in
-                            itemRow(rule, answer: day.answers[rule.item] ?? .clear, now: now)
-                        }
-                        Text("This is only about iron. Follow the leaflets of your other medicines too.")
-                            .font(.footnote).foregroundStyle(Palette.muted)
+        let doses = DoseRecord.merged(doseLogs.map(\.record))
+        let glance = GlanceData(timeline: plan.timeline, rules: plan.rules, doses: doses,
+                                intakes: intakeLogs.compactMap(\.intake), theme: plan.theme)
+        let day = IronDay.make(timeline: glance.timeline, rules: glance.rules, doses: doses, intakes: glance.intakes,
+                               now: now, calendar: calendar)
+        let state = GlanceState.make(glance, now: now, calendar: calendar)
+        let course = CourseStats.make(started: plan.createdAt, doses: doses, tests: tests.map(\.record),
+                                      checkIns: checkIns.map(\.record), nextTest: plan.nextBloodTest, now: now, calendar: calendar)
+        return ZStack(alignment: .top) {
+            Palette.bg.ignoresSafeArea()
+            Color(hex: plan.theme.colors[0]).frame(height: 360).ignoresSafeArea(edges: .top)
+            ScrollView {
+                VStack(spacing: Metrics.gap) {
+                    hero(glance, day: day, state: state, course: course, now: now)
+                    VStack(spacing: Metrics.gap) {
+                        if let milestone { milestoneCard(milestone) }
+                        if canAskForReminders { remindersCard }
+                        if course.checkInDue { checkInCard }
+                        gapsCard(day, rules: glance.rules.filter(\.isActive), now: now)
+                        courseCard(course)
+                        if !widgetTipDone && course.dosesTaken > 0 { widgetCard }
+                        logCard(now: now)
                     }
+                    .padding(.horizontal, Metrics.edge)
+                    .padding(.bottom, Metrics.gap)
                 }
-
-                logCard(now: now, calendar: calendar)
             }
-            .padding(20)
         }
     }
 
-    private func headline(_ day: IronDay, now: Date) -> some View {
-        VStack(spacing: 6) {
-            if let block = day.block, !day.pending.isEmpty {
-                Text("Iron from").foregroundStyle(Palette.muted)
-                Text(verbatim: block.until.clock(from: now)).font(.largeTitle.bold())
-                Text(verbatim: block.item.label).font(.footnote).foregroundStyle(Palette.muted)
-            } else if let next = day.nextDose, next.at <= now {
-                Text("Your window is clear").font(.title2.bold())
-                Text("Take your iron").foregroundStyle(Palette.muted)
-            } else if let next = day.nextDose {
-                Text(day.hasDosesToday ? "Next iron" : "No iron today").foregroundStyle(Palette.muted)
-                Text(verbatim: next.at.clock(from: now)).font(.largeTitle.bold())
-            } else {
-                Text("No iron planned").font(.title2.bold())
+    // MARK: Hero
+
+    private func hero(_ glance: GlanceData, day: IronDay, state: GlanceState, course: CourseStats, now: Date) -> some View {
+        let ring = glance.ring(now: now, calendar: calendar)
+        return VStack(spacing: 18) {
+            HStack {
+                Text(now, format: .dateTime.weekday(.wide).day().month(.wide))
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
+                Spacer()
+                Text("Day \(course.day)")
+                    .font(.footnote.weight(.bold)).foregroundStyle(.white)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .glassPill()
+            }
+            DialRing(arcs: ring.arcs, doses: ring.doses, now: ring.now, theme: plan.theme)
+                .overlay { answer(state, day: day, now: now).padding(54) }
+                .frame(maxWidth: 330)
+                .animation(.spring(duration: 0.6), value: ring.arcs)
+                .accessibilityElement(children: .combine)
+                .accessibilityHint(Text("The ring shows 24 hours. The bright part is the gap you set around iron."))
+            if let dose = day.pending.first {
+                VStack(spacing: 4) {
+                    Button {
+                        if day.block == nil { log(dose, takenAt: now) } else { confirmingEarly = true }
+                    } label: {
+                        Text("I took it")
+                    }
+                    .buttonStyle(HeroButton(theme: plan.theme))
+                    .accessibilityIdentifier("take")
+                    .confirmationDialog("A gap you set hasn't passed yet", isPresented: $confirmingEarly, titleVisibility: .visible) {
+                        Button("I already took it") { log(dose, takenAt: now) }
+                        Button("Not yet", role: .cancel) {}
+                    }
+                    Button("Skip this one") { log(dose, takenAt: nil) }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.9))
+                        .frame(minHeight: 44)
+                }
             }
         }
+        .padding(.horizontal, Metrics.edge)
+        .padding(.top, 8)
+        .padding(.bottom, 22)
+        .frame(maxWidth: .infinity)
+        .background {
+            plan.theme.background
+                .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 36, bottomTrailingRadius: 36, style: .continuous))
+                .ignoresSafeArea(edges: .top)
+        }
+    }
+
+    /// The one answer for right now, in the middle of the ring.
+    private func answer(_ state: GlanceState, day: IronDay, now: Date) -> some View {
+        VStack(spacing: 4) {
+            switch state {
+            case .takeNow:
+                Text("Your gaps are clear").font(.subheadline.weight(.semibold)).opacity(0.85)
+                Text("Iron time").font(.system(size: 38, weight: .bold, design: .rounded))
+                if let dose = day.pending.first { Text(verbatim: dose.at.clock).font(.subheadline).opacity(0.85) }
+            case .blocked(let until):
+                Text("Gap ends").font(.subheadline.weight(.semibold)).opacity(0.85)
+                Text(verbatim: until.clock(from: now)).font(.system(size: 46, weight: .bold, design: .rounded))
+                if let item = day.block?.item { Text(verbatim: item.label).font(.subheadline).opacity(0.85) }
+            case .window(_, let until):
+                Text("Gap after iron ends").font(.subheadline.weight(.semibold)).opacity(0.85)
+                Text(verbatim: until.clock(from: now)).font(.system(size: 46, weight: .bold, design: .rounded))
+                Text(timerInterval: now...max(now, until), countsDown: true)
+                    .font(.subheadline.monospacedDigit()).opacity(0.85)
+            case .next(let date):
+                (day.hasDosesToday ? Text("Next iron") : Text("No iron today")).font(.subheadline.weight(.semibold)).opacity(0.85)
+                Text(verbatim: date.clock).font(.system(size: 46, weight: .bold, design: .rounded))
+                if !calendar.isDate(date, inSameDayAs: now) {
+                    Text(date, format: .dateTime.weekday(.wide)).font(.subheadline).opacity(0.85)
+                }
+            case .nothingPlanned:
+                Text("No iron planned").font(.system(size: 28, weight: .bold, design: .rounded))
+            }
+        }
+        .foregroundStyle(.white)
         .multilineTextAlignment(.center)
-        .minimumScaleFactor(0.6)
-        .foregroundStyle(Palette.ink)
+        .lineLimit(2)
+        .minimumScaleFactor(0.5)
+    }
+
+    // MARK: Cards
+
+    private func gapsCard(_ day: IronDay, rules: [GapRule], now: Date) -> some View {
+        Card {
+            Text("Your gaps").font(.headline).foregroundStyle(Palette.ink)
+            ForEach(rules) { rule in
+                gapRow(rule, answer: day.answers[rule.item] ?? .clear, now: now)
+                if rule.id != rules.last?.id { Divider() }
+            }
+            if rules.isEmpty {
+                Text("No gaps are turned on. You can set them in Plan.").foregroundStyle(Palette.muted)
+            }
+            Text("Timed from the gaps you set. Follow the leaflets of your other medicines too.")
+                .font(.footnote).foregroundStyle(Palette.muted)
+        }
+    }
+
+    private func gapRow(_ rule: GapRule, answer: IronDay.Answer, now: Date) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: rule.item.symbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(answer == .clear ? Palette.good : Palette.accent)
+                .frame(width: 40, height: 40)
+                .background(answer == .clear ? Palette.goodSoft : Palette.accentSoft, in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: rule.item.label).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                gapText(answer, now: now)
+                    .font(.subheadline)
+                    .foregroundStyle(answer == .clear ? Palette.good : Palette.accent)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            Button("Log") { journal.logIntake(rule.item, at: Date()) }
+                .buttonStyle(QuietButton())
+                .accessibilityLabel(Text("Log: \(rule.item.label)"))
+        }
+        .frame(minHeight: 52)
     }
 
     @ViewBuilder
-    private func doseCard(_ day: IronDay, now: Date, calendar: Calendar) -> some View {
-        if let dose = day.pending.first {
-            Card {
-                HStack {
-                    Text(verbatim: plan.medicine.isEmpty ? String(localized: "Iron") : plan.medicine).font(.headline)
-                    Spacer()
-                    Text(verbatim: dose.at.clock).foregroundStyle(Palette.muted)
-                }
-                if !plan.dose.isEmpty { Text(verbatim: plan.dose).foregroundStyle(Palette.muted) }
-                Button("I took it") {
-                    if day.block == nil { log(dose, takenAt: now) } else { confirmingEarly = true }
-                }
-                .buttonStyle(FilledButton())
-                .confirmationDialog("Your window isn't clear yet", isPresented: $confirmingEarly, titleVisibility: .visible) {
-                    Button("I already took it") { log(dose, takenAt: now) }
-                    Button("Not yet", role: .cancel) {}
-                }
-                Button("Skip this one") { log(dose, takenAt: nil) }
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
+    private func gapText(_ answer: IronDay.Answer, now: Date) -> some View {
+        switch answer {
+        case .clear:
+            Text("Clear of your iron gap")
+        case .wait(let until):
+            Text("Gap ends \(until.clock(from: now))")
+        case .delaysDose(let from, let to):
+            Text("Now would put your \(from.clock(from: now)) iron inside the gap until \(to.clock(from: now))")
         }
     }
 
-    private func itemRow(_ rule: GapRule, answer: IronDay.Answer, now: Date) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: rule.item.symbol).frame(width: 28).foregroundStyle(Palette.rustText)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: rule.item.label)
-                Group {
-                    switch answer {
-                    case .clear:
-                        Text("Yes, it's far enough from iron")
-                    case .wait(let until):
-                        Text("Wait until \(until.clock(from: now))")
-                    case .delaysDose(let from, let to):
-                        Text("It would move your \(from.clock(from: now)) iron to \(to.clock(from: now))")
+    private func courseCard(_ course: CourseStats) -> some View {
+        Button { AppRouter.shared.tab = .course } label: {
+            Card {
+                HStack(alignment: .top, spacing: 12) {
+                    Stat(value: "\(course.dosesTaken)", caption: "doses taken")
+                    if let since = course.sinceLastTest {
+                        Stat(value: "\(since)", caption: "since your last test")
+                    }
+                    if let days = course.daysToNextTest {
+                        Stat(value: "\(days)", caption: "days to your next test")
+                    }
+                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.muted)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Opens your course"))
+    }
+
+    private var checkInCard: some View {
+        Card(tint: Palette.accentSoft) {
+            Text("How was your week?").font(.headline).foregroundStyle(Palette.ink)
+            Text("Ten seconds, once a week. It becomes a line you can show your doctor.")
+                .font(.subheadline).foregroundStyle(Palette.muted)
+            Button("Check in") { sheet = .checkIn }.buttonStyle(FilledButton())
+        }
+    }
+
+    private var widgetCard: some View {
+        Card {
+            HStack(alignment: .top) {
+                Text("See it without opening the app").font(.headline).foregroundStyle(Palette.ink)
+                Spacer()
+                Button { widgetTipDone = true } label: {
+                    Image(systemName: "xmark").font(.footnote.weight(.bold)).foregroundStyle(Palette.muted)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(Text("Dismiss"))
+            }
+            Text("Add the Ferrily widget to your Home or Lock Screen to see when your gap ends.")
+                .font(.subheadline).foregroundStyle(Palette.muted)
+            Button("Show me how") { sheet = .widgetHelp }.buttonStyle(QuietButton())
+        }
+    }
+
+    private var remindersCard: some View {
+        Card(tint: Palette.accentSoft) {
+            Text("Want a nudge?").font(.headline).foregroundStyle(Palette.ink)
+            Text("Ferrily can remind you when it's time for iron and when your gap is over.")
+                .font(.subheadline).foregroundStyle(Palette.muted)
+            HStack(spacing: 10) {
+                Button("Turn on reminders") {
+                    Task {
+                        _ = await ReminderScheduler.requestPermission()
+                        canAskForReminders = false
+                        AppHub.refreshSoon()
                     }
                 }
-                .font(.subheadline)
-                .foregroundStyle(answer == .clear ? Palette.muted : Palette.rustText)
+                .buttonStyle(FilledButton())
+                Button("Not now") { canAskForReminders = false }.buttonStyle(QuietButton())
             }
-            Spacer()
-            Button("Had it") {
-                context.insert(IntakeLog(item: rule.item, at: now))
-                save()
-            }
-            .buttonStyle(.bordered)
-            .accessibilityLabel(Text("Had it: \(rule.item.label)"))
         }
-        .frame(minHeight: 48)
     }
 
-    private func logCard(now: Date, calendar: Calendar) -> some View {
+    private func milestoneCard(_ milestone: CourseStats.Milestone) -> some View {
+        Card(tint: Palette.goodSoft) {
+            HStack(spacing: 12) {
+                Image(systemName: "checkmark.seal.fill").font(.title2).foregroundStyle(Palette.good).accessibilityHidden(true)
+                Group {
+                    switch milestone {
+                    case .firstDose: Text("First dose logged. You're set.")
+                    case .doses(let count): Text("\(count) doses logged on this course.")
+                    }
+                }
+                .font(.headline).foregroundStyle(Palette.ink)
+            }
+        }
+    }
+
+    private func logCard(now: Date) -> some View {
         let today = DayKey.of(now, calendar: calendar)
         let doses = doseLogs.filter { $0.day == today }
         let intakes = intakeLogs.filter { calendar.isDate($0.at, inSameDayAs: now) }
         let effects = effectLogs.filter { calendar.isDate($0.at, inSameDayAs: now) }
         return Card {
-            Text("Logged today").font(.headline)
+            Text("Logged today").font(.headline).foregroundStyle(Palette.ink)
             ForEach(doses) { log in
-                logRow(log.takenAt.map { String(localized: "Iron, \($0.clock)") } ?? String(localized: "Iron skipped"), log)
+                logRow(log.takenAt.map { String(localized: "Iron, \($0.clock)") } ?? String(localized: "Iron skipped")) {
+                    journal.remove(log)
+                }
             }
             ForEach(intakes) { log in
-                logRow("\(log.intake?.item.label ?? ""), \(log.at.clock)", log)
+                logRow("\(log.intake?.item.label ?? ""), \(log.at.clock)") { journal.remove(log) }
             }
             ForEach(effects) { log in
-                logRow("\(log.record?.kind.label ?? ""), \(SeverityLabel.text(log.severity))", log)
+                logRow("\(log.record?.kind.label ?? ""), \(SeverityLabel.text(log.severity))") { journal.remove(log) }
             }
             if doses.isEmpty && intakes.isEmpty && effects.isEmpty {
                 Text("Nothing yet").foregroundStyle(Palette.muted)
             }
-            Button("Add a side effect") { addingEffect = true }.frame(minHeight: 44)
-        }
-    }
-
-    private func logRow(_ text: String, _ model: any PersistentModel) -> some View {
-        HStack {
-            Text(verbatim: text)
-            Spacer()
-            Button("Undo") {
-                context.delete(model)
-                save()
+            HStack(spacing: 10) {
+                Button("Side effect") { sheet = .effect }.buttonStyle(QuietButton())
+                Button("Extra iron") { journal.logExtra(at: Date()) }.buttonStyle(QuietButton())
             }
-            .accessibilityLabel(Text("Undo: \(text)"))
         }
-        .frame(minHeight: 44)
     }
 
-    /// Where the doses sit on the ring: the real time once taken, the planned time before that.
-    private func dialMinutes(_ schedule: Schedule, now: Date, calendar: Calendar) -> [Int] {
-        let today = DayKey.of(now, calendar: calendar)
-        let logs = doseLogs.filter { $0.day == today }
-        func minute(_ date: Date) -> Int {
-            calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date)
+    private func logRow(_ text: String, undo: @escaping () -> Void) -> some View {
+        HStack {
+            Text(verbatim: text).foregroundStyle(Palette.ink)
+            Spacer()
+            Button("Undo", action: undo)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                .frame(minWidth: 44, minHeight: 44)
+                .accessibilityLabel(Text("Undo: \(text)"))
         }
-        let planned = schedule.doses(on: now, calendar: calendar)
-            .filter { dose in !logs.contains { $0.slot == dose.slot } }
-            .map { minute($0.at) }
-        return Array(Set(planned + logs.compactMap(\.takenAt).map(minute))).sorted()
     }
 
     private func log(_ dose: PlannedDose, takenAt: Date?) {
-        context.insert(DoseLog(day: dose.day, slot: dose.slot, takenAt: takenAt))
-        save()
-    }
-
-    private func save() {
-        try? context.save()
-        Task { await ReminderScheduler.sync(context) }
-    }
-}
-
-struct AddEffectView: View {
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
-    @State private var kind = SideEffect.constipation
-    @State private var severity = 1
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Picker("What", selection: $kind) {
-                    ForEach(SideEffect.allCases) { Text(verbatim: $0.label).tag($0) }
-                }
-                Picker("How strong", selection: $severity) {
-                    ForEach(1...3, id: \.self) { Text(verbatim: SeverityLabel.text($0)).tag($0) }
-                }
-                if kind == .darkStool {
-                    Text("Leaflets list darker stools as a common effect of iron. If they are tarry, bloody or come with pain, contact a doctor right away.")
-                } else if severity == 3 {
-                    Text("Contact your doctor or pharmacist about a severe side effect.")
-                }
-            }
-            .navigationTitle("Side effect")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        context.insert(EffectLog(kind: kind, severity: severity, at: Date()))
-                        try? context.save()
-                        dismiss()
-                    }
-                }
-            }
+        // The real clock, not the screenshot clock.
+        let result = journal.log(dose, takenAt: takenAt == nil ? nil : Date())
+        if case .logged(let total) = result, takenAt != nil {
+            withAnimation { milestone = CourseStats.milestone(afterDose: total) }
         }
-        .presentationDetents([.medium])
     }
 }
