@@ -132,7 +132,6 @@ struct ReportData {
     let notes: [String]
 }
 
-@MainActor
 enum ReportText {
     static func lines(_ report: ReportData) -> [String] {
         let r = report.visit

@@ -6,8 +6,8 @@ import UserNotifications
 @MainActor
 enum ReminderScheduler {
     static let doseCategory = "ferrily.dose"
-    static let tookIt = "ferrily.tookIt"
-    static let routeKey = "route"
+    nonisolated static let tookIt = "ferrily.tookIt"
+    nonisolated static let routeKey = "route"
 
     /// Asked only when the user turns reminders on or finishes setting up a plan with reminders.
     static func requestPermission() async -> Bool {

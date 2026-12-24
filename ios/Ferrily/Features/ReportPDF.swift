@@ -1,7 +1,6 @@
 import UIKit
 
 /// Draws the report on A4 or US Letter, whichever the user's region prints on.
-@MainActor
 enum ReportPDF {
     static var page: CGRect {
         let letter = ["US", "CA", "MX", "PH", "CL", "CO"].contains(Locale.current.region?.identifier ?? "")
