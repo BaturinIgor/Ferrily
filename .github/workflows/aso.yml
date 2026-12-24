@@ -1,0 +1,25 @@
+# Public App Store data for the listing (search suggestions and top results). Results go to the branch aso-data.
+name: ASO research
+on:
+  workflow_dispatch:
+  push:
+    branches: [full-app]
+    paths: ["tools/aso/**", ".github/workflows/aso.yml"]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet requests
+      - run: python3 tools/aso/$(cat tools/aso/RUN).py
+      - name: Save to aso-data
+        if: always()
+        run: |
+          mkdir -p /tmp/o aso_out && cp -r aso_out/. /tmp/o/
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          if git fetch -q origin aso-data; then git checkout -q -f -B aso-data FETCH_HEAD; else git checkout -q --orphan aso-data; git rm -rqf . || true; fi
+          cp -r /tmp/o/. . ; git add -A; git commit -qm "aso data $(date -u +%FT%T)" || true
+          git push -q origin HEAD:aso-data
