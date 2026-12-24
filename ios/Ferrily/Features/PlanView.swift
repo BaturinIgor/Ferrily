@@ -155,7 +155,7 @@ struct ScheduleScreen: View {
     var body: some View {
         SettingsPage(title: "Schedule") {
             Card { ScheduleEditor(schedule: $schedule) }
-            Footnote("Copy it from your prescription or the label. A change counts from today: the days before keep the schedule they had.")
+            Footnote("Copy it from your prescription or the label. A change counts from today, or from tomorrow if today already has a log. The days before keep the schedule they had.")
             if !schedule.hasDays {
                 Text("Choose at least one day.").font(.footnote).foregroundStyle(Palette.accent)
             }
@@ -170,7 +170,11 @@ struct ScheduleScreen: View {
             var timeline = plan.timeline
             var next = schedule
             if next.anchorDay.isEmpty { next.anchorDay = DayKey.of(Date(), calendar: .current) }
-            timeline.set(next, from: DayKey.of(Date(), calendar: .current))
+            // Today keeps its schedule once something is logged, so the log stays on the right dose.
+            let today = DayKey.of(Date(), calendar: .current)
+            let logged = Journal(context: context).doses.contains { $0.day == today }
+            let from = logged ? Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date() : Date()
+            timeline.set(next, from: DayKey.of(from, calendar: .current))
             plan.timeline = timeline
             Journal(context: context).save()
         }

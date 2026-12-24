@@ -8,6 +8,7 @@ enum ReminderScheduler {
     static let doseCategory = "ferrily.dose"
     nonisolated static let tookIt = "ferrily.tookIt"
     nonisolated static let routeKey = "route"
+    nonisolated static let doseKey = "dose"
 
     /// Asked only when the user turns reminders on or finishes setting up a plan with reminders.
     static func requestPermission() async -> Bool {
@@ -27,9 +28,12 @@ enum ReminderScheduler {
         guard await center.notificationSettings().authorizationStatus == .authorized else { return }
         let reminders = ReminderPlan.make(timeline: plan.timeline, rules: plan.rules, doses: journal.doses,
                                           options: options(journal, plan: plan), now: now, calendar: .current)
+        // A newer sync has started: leave the list to it.
+        guard !Task.isCancelled else { return }
         // Ferrily schedules nothing else, so everything pending belongs to the old plan.
         center.removeAllPendingNotificationRequests()
-        for item in reminders.items {
+        for item in once(reminders.items, now: now) {
+            guard !Task.isCancelled else { return }
             let content = UNMutableNotificationContent()
             let text = Self.text(item.kind, medicine: plan.title)
             content.title = text.title
@@ -37,7 +41,9 @@ enum ReminderScheduler {
             content.sound = .default
             if item.kind == .dose {
                 content.categoryIdentifier = doseCategory
-                content.interruptionLevel = .timeSensitive
+                if let dose = item.dose {
+                    content.userInfo = [doseKey: [dose.day, String(dose.slot), String(dose.at.timeIntervalSince1970)]]
+                }
             }
             if item.kind == .checkIn || item.kind == .bloodTest { content.userInfo = [routeKey: AppRouter.Tab.course.rawValue] }
             let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: item.at)
@@ -45,6 +51,31 @@ enum ReminderScheduler {
                 identifier: item.id, content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
         }
+    }
+
+    /// The refill notice comes once, at the time first chosen for it, until the count is above the line again.
+    private static func once(_ items: [ReminderPlan.Item], now: Date) -> [ReminderPlan.Item] {
+        let key = "refillNoticeAt"
+        let defaults = UserDefaults.standard
+        guard let refill = items.first(where: { $0.kind == .refill }) else {
+            defaults.removeObject(forKey: key)
+            return items
+        }
+        var rest = items.filter { $0.kind != .refill }
+        if let first = defaults.object(forKey: key) as? Date {
+            if first > now { rest.append(ReminderPlan.Item(id: refill.id, kind: .refill, at: first)) }
+        } else {
+            defaults.set(refill.at, forKey: key)
+            rest.append(refill)
+        }
+        return rest
+    }
+
+    /// The dose a reminder was about, from its `userInfo`.
+    nonisolated static func dose(from info: [AnyHashable: Any]) -> PlannedDose? {
+        guard let parts = info[doseKey] as? [String], parts.count == 3, let slot = Int(parts[1]),
+              let at = TimeInterval(parts[2]) else { return nil }
+        return PlannedDose(day: parts[0], slot: slot, at: Date(timeIntervalSince1970: at))
     }
 
     static func text(_ kind: ReminderPlan.Kind, medicine: String) -> (title: String, body: String) {
@@ -86,13 +117,16 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let action = response.actionIdentifier
-        let route = response.notification.request.content.userInfo[ReminderScheduler.routeKey] as? String
+        let info = response.notification.request.content.userInfo
+        let route = info[ReminderScheduler.routeKey] as? String
+        let dose = ReminderScheduler.dose(from: info)
+        if action == ReminderScheduler.tookIt {
+            await MainActor.run { _ = AppHub.takeNow(dose) }
+            await AppHub.refresh()
+            return
+        }
         await MainActor.run {
-            if action == ReminderScheduler.tookIt {
-                _ = AppHub.takeNow()
-            } else if let route, let tab = AppRouter.Tab(rawValue: route) {
-                AppRouter.shared.tab = tab
-            }
+            if let route, let tab = AppRouter.Tab(rawValue: route) { AppRouter.shared.tab = tab }
         }
     }
 }

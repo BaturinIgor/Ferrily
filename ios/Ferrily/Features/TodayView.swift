@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftData
 import SwiftUI
 import UserNotifications
@@ -6,6 +7,7 @@ struct TodayView: View {
     let plan: Plan
 
     @Environment(\.modelContext) private var context
+    @Environment(\.requestReview) private var requestReview
     @Query(filter: #Predicate<DoseLog> { $0.deletedAt == nil }, sort: \DoseLog.loggedAt, order: .reverse)
     private var doseLogs: [DoseLog]
     @Query(filter: #Predicate<IntakeLog> { $0.deletedAt == nil }, sort: \IntakeLog.at, order: .reverse)
@@ -219,12 +221,12 @@ struct TodayView: View {
         Button { AppRouter.shared.tab = .course } label: {
             Card {
                 HStack(alignment: .top, spacing: 12) {
-                    Stat(value: "\(course.dosesTaken)", caption: "doses taken")
+                    Stat(value: "\(course.dosesTaken)", caption: "Doses taken")
                     if let since = course.sinceLastTest {
-                        Stat(value: "\(since)", caption: "since your last test")
+                        Stat(value: "\(since)", caption: "Doses since last test")
                     }
                     if let days = course.daysToNextTest {
-                        Stat(value: "\(days)", caption: "days to your next test")
+                        Stat(value: "\(days)", caption: "Days to next test")
                     }
                     Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.muted)
                         .accessibilityHidden(true)
@@ -351,6 +353,13 @@ struct TodayView: View {
         let result = journal.log(dose, takenAt: takenAt == nil ? nil : Date())
         if case .logged(let total) = result, takenAt != nil {
             withAnimation { milestone = CourseStats.milestone(afterDose: total) }
+            // Asked at a good moment, after two weeks and after two months of doses. iOS decides whether to show it.
+            if (total == 14 || total == 60), !Demo.isOn {
+                Task {
+                    try? await Task.sleep(for: .seconds(2))
+                    requestReview()
+                }
+            }
         }
     }
 }

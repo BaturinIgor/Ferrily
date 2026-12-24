@@ -29,6 +29,8 @@ final class PlusStore {
     func product(for plan: Plus.Plan) -> Product? { products.first { $0.id == plan.productID } }
 
     func load() async {
+        // What is already bought is known without the network.
+        await refresh()
         do {
             products = try await Product.products(for: Plus.productIDs)
             loadFailed = products.isEmpty

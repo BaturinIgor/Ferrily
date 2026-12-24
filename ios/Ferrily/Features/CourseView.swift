@@ -67,10 +67,10 @@ struct CourseView: View {
                                       checkIns: checkIns.map(\.record), nextTest: plan.nextBloodTest, now: now, calendar: calendar)
         return Card {
             HStack(alignment: .top, spacing: 12) {
-                Stat(value: "\(course.day)", caption: "day of your course")
-                Stat(value: "\(course.dosesTaken)", caption: "doses taken")
+                Stat(value: "\(course.day)", caption: "Day of the course")
+                Stat(value: "\(course.dosesTaken)", caption: "Doses taken")
                 if let days = course.daysToNextTest {
-                    Stat(value: "\(days)", caption: "days to your next test")
+                    Stat(value: "\(days)", caption: "Days to next test")
                 }
             }
             if plan.nextBloodTest == nil {
@@ -125,7 +125,7 @@ struct CourseView: View {
                 Text(verbatim: "\(calendar.component(.day, from: day))")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(textColor(status))
-                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .frame(maxWidth: .infinity, minHeight: 44)
                     .background(fillColor(status), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay {
                         if status == .open {
@@ -137,7 +137,7 @@ struct CourseView: View {
             .disabled(status == .outside)
             .accessibilityLabel(Text(verbatim: "\(day.formatted(date: .abbreviated, time: .omitted)), \(status.label)"))
         } else {
-            Color.clear.frame(maxWidth: .infinity, minHeight: 40).accessibilityHidden(true)
+            Color.clear.frame(maxWidth: .infinity, minHeight: 44).accessibilityHidden(true)
         }
     }
 

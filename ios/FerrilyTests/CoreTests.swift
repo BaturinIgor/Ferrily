@@ -197,6 +197,16 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(kinds(nil), [])
     }
 
+    func testCheckInReminderComesOnceAWeek() {
+        func when(_ now: Date) -> [Date] {
+            plan(Schedule(), options: .init(dose: false, windowOver: false, lastCheckIn: at(1, 9)), now: now).items
+                .filter { $0.kind == .checkIn }.map(\.at)
+        }
+        XCTAssertEqual(when(at(5, 12)), [at(8, 18, 30)])
+        XCTAssertEqual(when(at(8, 19)), [at(15, 18, 30)])
+        XCTAssertEqual(when(at(12, 9)), [at(15, 18, 30)])
+    }
+
     func testBloodTestReminderTheEveningBefore() {
         let items = plan(Schedule(), options: .init(dose: false, nextBloodTest: at(9, 8)), now: at(5, 12)).items
         XCTAssertEqual(items.map(\.at), [at(8, 18)])

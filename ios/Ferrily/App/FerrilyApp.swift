@@ -47,7 +47,10 @@ struct RootView: View {
         .task { await store.load() }
         .onOpenURL { router.open($0) }
         .onChange(of: phase) { _, phase in
-            if phase == .active { AppHub.refreshSoon() }
+            if phase == .active {
+                AppHub.refreshSoon()
+                Task { await store.refresh() }
+            }
         }
     }
 

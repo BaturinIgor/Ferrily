@@ -62,7 +62,7 @@ struct SourcesView: View {
                         Text(verbatim: source.text).font(.subheadline).foregroundStyle(Palette.muted)
                         ForEach(source.links) { link in
                             Button { if let url = URL(string: link.address) { openURL(url) } } label: {
-                                Text(verbatim: link.title).font(.footnote.weight(.semibold)).frame(minHeight: 32)
+                                Text(verbatim: link.title).font(.footnote.weight(.semibold)).frame(minHeight: 44)
                             }
                         }
                     }
@@ -72,7 +72,7 @@ struct SourcesView: View {
             Card {
                 Text("From every iron leaflet").font(.headline).foregroundStyle(Palette.ink)
                 bullet("Keep iron out of the sight and reach of children. Too much is dangerous for a child: get medical help right away, even if there are no symptoms.")
-                bullet("Forgot a dose? Many leaflets say to take it when you remember, unless the next one is nearly due, and never two at once. Check your own leaflet.")
+                bullet("If a dose was not taken, the leaflet in your pack says what to do. Your pharmacist can tell you too.")
                 bullet("Black, tarry or bloody stools, strong stomach pain or an allergic reaction need a doctor right away.")
                 bullet("Other medicines can also need a gap from iron. Leaflets name some for bones, Parkinson's and HIV, among others. Ask your pharmacist about yours.")
             }

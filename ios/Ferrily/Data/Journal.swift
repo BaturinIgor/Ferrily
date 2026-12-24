@@ -33,16 +33,18 @@ struct Journal {
     @discardableResult
     func log(_ dose: PlannedDose, takenAt: Date?) -> DoseResult {
         guard !rows(DoseLog.self).contains(where: { $0.day == dose.day && $0.slot == dose.slot }) else { return .alreadyLogged }
-        context.insert(DoseLog(day: dose.day, slot: dose.slot, takenAt: takenAt))
-        if takenAt != nil { countTablets(-1) }
+        let row = DoseLog(day: dose.day, slot: dose.slot, takenAt: takenAt)
+        if takenAt != nil { row.tablets = takeTablets() }
+        context.insert(row)
         save()
         return .logged(total: doses.filter { $0.takenAt != nil }.count)
     }
 
     /// Iron taken outside the schedule.
     func logExtra(at date: Date, calendar: Calendar = .current) {
-        context.insert(DoseLog(day: DayKey.of(date, calendar: calendar), slot: DoseRecord.extraSlot, takenAt: date))
-        countTablets(-1)
+        let row = DoseLog(day: DayKey.of(date, calendar: calendar), slot: DoseRecord.extraSlot, takenAt: date)
+        row.tablets = takeTablets()
+        context.insert(row)
         save()
     }
 
@@ -55,14 +57,19 @@ struct Journal {
     func remove<T: Trashable>(_ row: T, now: Date = Date()) {
         guard row.deletedAt == nil else { return }
         row.deletedAt = now
-        if let dose = row as? DoseLog, dose.takenAt != nil { countTablets(1) }
+        if let dose = row as? DoseLog { giveBack(dose.tablets) }
         save()
     }
 
     func restore<T: Trashable>(_ row: T) {
         guard row.deletedAt != nil else { return }
+        if let dose = row as? DoseLog {
+            // The same dose may have been logged again since: one row per dose.
+            let taken = rows(DoseLog.self).contains { $0.day == dose.day && $0.slot == dose.slot }
+            if dose.slot != DoseRecord.extraSlot, taken { return }
+            dose.tablets = dose.takenAt == nil ? 0 : takeTablets()
+        }
         row.deletedAt = nil
-        if let dose = row as? DoseLog, dose.takenAt != nil { countTablets(-1) }
         save()
     }
 
@@ -78,14 +85,22 @@ struct Journal {
         save()
     }
 
-    private func countTablets(_ doses: Int) {
-        guard let plan, let left = plan.tabletsLeft else { return }
-        plan.tabletsLeft = max(0, left + doses * max(1, plan.tabletsPerDose))
+    /// Takes one dose off the count and returns how many tablets that was, so an undo gives back exactly those.
+    private func takeTablets() -> Int {
+        guard let plan, let left = plan.tabletsLeft else { return 0 }
+        let taken = min(left, max(1, plan.tabletsPerDose))
+        plan.tabletsLeft = left - taken
+        return taken
     }
 
-    /// Saves now. A failure keeps the changes in memory, so the next save tries again.
+    private func giveBack(_ tablets: Int) {
+        guard tablets > 0, let plan, let left = plan.tabletsLeft else { return }
+        plan.tabletsLeft = left + tablets
+    }
+
     func save() {
         guard context.hasChanges else { return }
         do { try context.save() } catch { assertionFailure("Save failed: \(error)") }
+        AppHub.refreshSoon()
     }
 }

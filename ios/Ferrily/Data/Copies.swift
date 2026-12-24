@@ -39,14 +39,16 @@ extension Journal {
     func replaceAll(with s: Snapshot) throws {
         do {
             // Row by row, not a batch delete: these stay in the context, so a failed save rolls all of it back.
-            all(Plan.self).forEach(context.delete)
+            // The plan is overwritten in place: the screens hold on to it while the restore runs.
+            let keep = s.plan == nil ? nil : plan
+            all(Plan.self).filter { $0 !== keep }.forEach(context.delete)
             all(DoseLog.self).forEach(context.delete)
             all(IntakeLog.self).forEach(context.delete)
             all(EffectLog.self).forEach(context.delete)
             all(BloodTest.self).forEach(context.delete)
             all(CheckIn.self).forEach(context.delete)
             if let p = s.plan {
-                let plan = Plan()
+                let plan = keep ?? Plan()
                 plan.createdAt = p.createdAt
                 plan.medicine = p.medicine
                 plan.dose = p.dose
@@ -66,7 +68,7 @@ extension Journal {
                 plan.remindLastCall = p.reminders.lastCall
                 plan.remindRefill = p.reminders.refill
                 plan.remindCheckIn = p.reminders.checkIn
-                context.insert(plan)
+                if plan.modelContext == nil { context.insert(plan) }
             }
             for r in s.doses {
                 let row = DoseLog(day: r.value.day, slot: r.value.slot, takenAt: r.value.takenAt)
@@ -94,6 +96,7 @@ extension Journal {
                 context.insert(row)
             }
             try context.save()
+            AppHub.refreshSoon()
         } catch {
             context.rollback()
             throw error

@@ -8,7 +8,6 @@ import WidgetKit
 @MainActor
 enum AppHub {
     static var container: ModelContainer?
-    private static var observer: NSObjectProtocol?
     private static var pending: Task<Void, Never>?
 
     /// No reminders, widgets or copies while tests or the screenshot demo run.
@@ -23,15 +22,17 @@ enum AppHub {
         journal.emptyOldTrash()
         DataSafety.takeDailyCopy(journal, copies: .standard)
         NotificationActions.shared.register()
-        TakeIronIntent.handler = { _ = takeNow() }
-        observer = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { _ in
-            Task { @MainActor in refreshSoon() }
+        TakeIronIntent.handler = {
+            _ = takeNow()
+            // Before the system suspends the app again: the widget and the reminders must already be right.
+            await refresh()
         }
         refreshSoon()
     }
 
     /// Several saves in a row refresh once.
     static func refreshSoon() {
+        guard !isSandboxed else { return }
         pending?.cancel()
         pending = Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(300))
@@ -67,15 +68,16 @@ enum AppHub {
         case notSetUp
     }
 
-    /// Logs the first dose of today that is not logged yet.
-    static func takeNow(now: Date = Date()) -> TakeResult {
+    /// Logs `dose`, or the first dose of today that is not logged yet.
+    static func takeNow(_ dose: PlannedDose? = nil, now: Date = Date()) -> TakeResult {
         guard let container else { return .notSetUp }
         let journal = Journal(context: container.mainContext)
         guard let plan = journal.plan else { return .notSetUp }
         let today = plan.timeline.doses(on: now, calendar: .current)
-        guard !today.isEmpty else { return .nothingDue }
+        guard dose != nil || !today.isEmpty else { return .nothingDue }
         let logged = Set(journal.doses.map(\.id))
-        guard let dose = today.first(where: { !logged.contains($0.id) }) else { return .alreadyLogged }
+        let wanted = dose ?? today.first { !logged.contains($0.id) }
+        guard let dose = wanted, !logged.contains(dose.id) else { return .alreadyLogged }
         journal.log(dose, takenAt: now)
         let gap = plan.rules.filter { $0.isActive && !$0.item.isMedicine }.map(\.seconds).max()
         return .logged(gapEnds: gap.map { now.addingTimeInterval($0) })
@@ -95,6 +97,7 @@ enum GapActivityController {
         if running.contains(where: { $0.content.state == wanted }) { return }
         endAll()
         // The system takes it off the Lock Screen by itself a little after the gap ends.
+        // It can only start while the app is on screen; from a widget or a reminder it starts at the next open.
         let content = ActivityContent(state: wanted, staleDate: until)
         _ = try? Activity.request(attributes: GapAttributes(), content: content, pushType: nil)
     }

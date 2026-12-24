@@ -11,7 +11,8 @@ struct GapLiveActivity: Widget {
                 Image(systemName: "cup.and.saucer.fill").font(.title2).foregroundStyle(theme.glowColors[0])
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
-                        Text("Gap ends").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.8))
+                        (context.isStale ? Text("Gap over since") : Text("Gap ends"))
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.8))
                         Text(context.state.until, style: .time).font(.subheadline.weight(.bold)).foregroundStyle(.white)
                     }
                     ProgressView(timerInterval: context.state.taken...max(context.state.until, context.state.taken.addingTimeInterval(1)),
@@ -20,7 +21,9 @@ struct GapLiveActivity: Widget {
                 }
                 Text(timerInterval: Date()...max(context.state.until, Date().addingTimeInterval(1)), countsDown: true)
                     .font(.system(.title2, design: .rounded).weight(.heavy)).monospacedDigit()
-                    .foregroundStyle(.white).frame(width: 86, alignment: .trailing).multilineTextAlignment(.trailing)
+                    .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(width: 92, alignment: .trailing).multilineTextAlignment(.trailing)
+                    .opacity(context.isStale ? 0 : 1)
             }
             .padding(16)
             .activityBackgroundTint(Color(hex: theme.colors[0]))
@@ -43,7 +46,7 @@ struct GapLiveActivity: Widget {
                 Image(systemName: "cup.and.saucer.fill").foregroundStyle(.orange)
             } compactTrailing: {
                 Text(timerInterval: Date()...max(context.state.until, Date().addingTimeInterval(1)), countsDown: true)
-                    .monospacedDigit().frame(width: 52).multilineTextAlignment(.trailing)
+                    .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).frame(width: 64).multilineTextAlignment(.trailing)
             } minimal: {
                 Image(systemName: "cup.and.saucer.fill").foregroundStyle(.orange)
             }

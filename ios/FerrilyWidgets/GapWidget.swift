@@ -17,7 +17,7 @@ struct GapWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: GlanceEntry
 
-    private var text: GlanceText { GlanceText(entry.state) }
+    private var text: GlanceText { GlanceText(entry.state, now: entry.date) }
 
     var body: some View {
         switch family {

@@ -207,13 +207,13 @@ struct PaywallView: View {
     }
 
     private var legal: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 0) {
             Button("Restore purchases") { Task { busy = true; await store.restore(); busy = false } }
             Button("Terms of Use") { openURL(Plus.termsOfUse) }
             Button("Privacy Policy") { openURL(Plus.privacyPolicy) }
         }
         .font(.footnote.weight(.semibold))
-        .buttonStyle(.borderless)
+        .buttonStyle(LinkRow())
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -224,5 +224,16 @@ struct PaywallView: View {
         let bought = await store.buy(product)
         busy = false
         if bought { dismiss() } else if !before, store.lastPurchaseFailed { failed = true }
+    }
+}
+
+/// A text link with a full-height touch target.
+private struct LinkRow: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(Palette.accent)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }

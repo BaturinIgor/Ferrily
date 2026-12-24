@@ -64,10 +64,10 @@ struct ReminderPlan: Equatable {
         }
         if options.checkIn, let last = options.lastCheckIn,
            let due = calendar.date(byAdding: .day, value: CourseStats.checkInEvery, to: calendar.startOfDay(for: last)),
-           let at = calendar.date(bySettingHour: 18, minute: 30, second: 0, of: max(due, calendar.startOfDay(for: now))) {
-            // Already past 18:30 today: tomorrow evening.
-            let when = at > now ? at : calendar.date(byAdding: .day, value: 1, to: at) ?? at
-            items.append(Item(id: "check-in", kind: .checkIn, at: when))
+           var at = calendar.date(bySettingHour: 18, minute: 30, second: 0, of: due) {
+            // Once a week from the day it falls due, however long the user leaves it.
+            while at <= now, let next = calendar.date(byAdding: .day, value: CourseStats.checkInEvery, to: at) { at = next }
+            if at > now { items.append(Item(id: "check-in", kind: .checkIn, at: at)) }
         }
         return ReminderPlan(items: Array(items.sorted { $0.at < $1.at }.prefix(limit)))
     }

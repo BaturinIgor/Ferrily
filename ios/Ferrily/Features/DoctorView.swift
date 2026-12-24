@@ -21,7 +21,7 @@ struct DoctorView: View {
 
     private var hasTest: Binding<Bool> {
         Binding(get: { plan.nextBloodTest != nil },
-                set: { plan.nextBloodTest = $0 ? Calendar.current.date(byAdding: .day, value: 56, to: Date()) : nil; save() })
+                set: { plan.nextBloodTest = $0 ? Date() : nil; save() })
     }
 
     private var testDate: Binding<Date> {

@@ -46,6 +46,8 @@ enum SchemaV1: VersionedSchema {
         var takenAt: Date? = nil
         var loggedAt: Date = Date()
         var deletedAt: Date? = nil
+        /// Tablets this entry took off the count, given back on undo.
+        var tablets: Int = 0
 
         init(day: String, slot: Int, takenAt: Date?) {
             self.day = day

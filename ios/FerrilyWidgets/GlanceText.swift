@@ -10,7 +10,7 @@ struct GlanceText {
     /// Whether "I took it" makes sense now.
     let canTake: Bool
 
-    init(_ state: GlanceState?) {
+    init(_ state: GlanceState?, now: Date = Date()) {
         switch state {
         case .window(_, let until):
             self.init(caption: "Gap ends", time: until, symbol: "cup.and.saucer.fill", canTake: false)
@@ -18,8 +18,10 @@ struct GlanceText {
             self.init(caption: "Iron from", time: until, symbol: "hourglass", canTake: true)
         case .takeNow:
             self.init(caption: "Time for iron", time: nil, symbol: "pills.fill", canTake: true)
-        case .next(let date):
+        case .next(let date) where Calendar.current.isDate(date, inSameDayAs: now):
             self.init(caption: "Next iron", time: date, symbol: "clock", canTake: false)
+        case .next:
+            self.init(caption: "No iron today", time: nil, symbol: "moon.zzz.fill", canTake: false)
         case .nothingPlanned:
             self.init(caption: "No iron today", time: nil, symbol: "moon.zzz.fill", canTake: false)
         case nil:
