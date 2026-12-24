@@ -1,0 +1,327 @@
+{
+ "group": {
+  "referenceName": "Ferrily Plus",
+  "displayName": "Ferrily Plus"
+ },
+ "reviewNote": "Ferrily Plus unlocks: Fit iron into my day (Plan tab), the PDF report (Doctor tab > Make the PDF), Patterns in your log (Course tab) and three extra dial colors (Plan > Colors). Logging, reminders, widgets, calendar, blood tests, check-ins and backups are free.",
+ "subscriptions": [
+  {
+   "productId": "com.ferrily.app.plus.yearly",
+   "referenceName": "Plus Yearly",
+   "period": "ONE_YEAR",
+   "groupLevel": 1,
+   "usd": "24.99",
+   "freeTrial": "ONE_WEEK",
+   "familySharable": true,
+   "localizations": {
+    "da": {
+     "name": "Plus årlig",
+     "description": "Dagsplanlægger, PDF-rapport, mønstre"
+    },
+    "de-DE": {
+     "name": "Plus jährlich",
+     "description": "Tagesplaner, PDF-Bericht, Muster"
+    },
+    "en-AU": {
+     "name": "Plus Yearly",
+     "description": "Day planner, PDF report, patterns"
+    },
+    "en-CA": {
+     "name": "Plus Yearly",
+     "description": "Day planner, PDF report, patterns"
+    },
+    "en-GB": {
+     "name": "Plus Yearly",
+     "description": "Day planner, PDF report, patterns"
+    },
+    "en-US": {
+     "name": "Plus Yearly",
+     "description": "Day planner, PDF report, patterns"
+    },
+    "es-ES": {
+     "name": "Plus anual",
+     "description": "Planificador, informe PDF, patrones"
+    },
+    "es-MX": {
+     "name": "Plus anual",
+     "description": "Planificador, reporte PDF, patrones"
+    },
+    "fi": {
+     "name": "Plus vuosi",
+     "description": "Päiväsuunnittelu, PDF-raportti, toistuvuudet"
+    },
+    "fr-CA": {
+     "name": "Plus annuel",
+     "description": "Planificateur, rapport PDF, tendances"
+    },
+    "fr-FR": {
+     "name": "Plus annuel",
+     "description": "Planificateur, rapport PDF, tendances"
+    },
+    "it": {
+     "name": "Plus annuale",
+     "description": "Pianificatore, report PDF, andamenti"
+    },
+    "ja": {
+     "name": "Plus 年額",
+     "description": "1日のプランナー、PDFレポート、傾向"
+    },
+    "ko": {
+     "name": "Plus 연간",
+     "description": "하루 플래너, PDF 리포트, 패턴"
+    },
+    "nl-NL": {
+     "name": "Plus jaarlijks",
+     "description": "Dagplanner, pdf-rapport, patronen"
+    },
+    "no": {
+     "name": "Plus årlig",
+     "description": "Dagsplanlegger, PDF-rapport, mønstre"
+    },
+    "pl": {
+     "name": "Plus roczny",
+     "description": "Planer dnia, raport PDF, wzorce"
+    },
+    "pt-BR": {
+     "name": "Plus anual",
+     "description": "Planejador, relatório PDF, padrões"
+    },
+    "pt-PT": {
+     "name": "Plus anual",
+     "description": "Planeador, relatório PDF, padrões"
+    },
+    "ru": {
+     "name": "Plus годовая",
+     "description": "Планировщик дня, PDF-отчёт, закономерности"
+    },
+    "sv": {
+     "name": "Plus årsvis",
+     "description": "Dagsplanerare, PDF-rapport, mönster"
+    },
+    "tr": {
+     "name": "Plus yıllık",
+     "description": "Gün planlayıcı, PDF rapor, örüntüler"
+    },
+    "zh-Hans": {
+     "name": "Plus 年度",
+     "description": "日程规划、PDF 报告、规律"
+    },
+    "zh-Hant": {
+     "name": "Plus 年繳",
+     "description": "日程規劃、PDF 報告、規律"
+    }
+   }
+  },
+  {
+   "productId": "com.ferrily.app.plus.monthly",
+   "referenceName": "Plus Monthly",
+   "period": "ONE_MONTH",
+   "groupLevel": 2,
+   "usd": "4.99",
+   "freeTrial": null,
+   "familySharable": true,
+   "localizations": {
+    "da": {
+     "name": "Plus månedlig",
+     "description": "Dagsplanlægger, PDF-rapport, mønstre"
+    },
+    "de-DE": {
+     "name": "Plus monatlich",
+     "description": "Tagesplaner, PDF-Bericht, Muster"
+    },
+    "en-AU": {
+     "name": "Plus Monthly",
+     "description": "Day planner, PDF report, patterns"
+    },
+    "en-CA": {
+     "name": "Plus Monthly",
+     "description": "Day planner, PDF report, patterns"
+    },
+    "en-GB": {
+     "name": "Plus Monthly",
+     "description": "Day planner, PDF report, patterns"
+    },
+    "en-US": {
+     "name": "Plus Monthly",
+     "description": "Day planner, PDF report, patterns"
+    },
+    "es-ES": {
+     "name": "Plus mensual",
+     "description": "Planificador, informe PDF, patrones"
+    },
+    "es-MX": {
+     "name": "Plus mensual",
+     "description": "Planificador, reporte PDF, patrones"
+    },
+    "fi": {
+     "name": "Plus kuukausi",
+     "description": "Päiväsuunnittelu, PDF-raportti, toistuvuudet"
+    },
+    "fr-CA": {
+     "name": "Plus mensuel",
+     "description": "Planificateur, rapport PDF, tendances"
+    },
+    "fr-FR": {
+     "name": "Plus mensuel",
+     "description": "Planificateur, rapport PDF, tendances"
+    },
+    "it": {
+     "name": "Plus mensile",
+     "description": "Pianificatore, report PDF, andamenti"
+    },
+    "ja": {
+     "name": "Plus 月額",
+     "description": "1日のプランナー、PDFレポート、傾向"
+    },
+    "ko": {
+     "name": "Plus 월간",
+     "description": "하루 플래너, PDF 리포트, 패턴"
+    },
+    "nl-NL": {
+     "name": "Plus maandelijks",
+     "description": "Dagplanner, pdf-rapport, patronen"
+    },
+    "no": {
+     "name": "Plus månedlig",
+     "description": "Dagsplanlegger, PDF-rapport, mønstre"
+    },
+    "pl": {
+     "name": "Plus miesięczny",
+     "description": "Planer dnia, raport PDF, wzorce"
+    },
+    "pt-BR": {
+     "name": "Plus mensal",
+     "description": "Planejador, relatório PDF, padrões"
+    },
+    "pt-PT": {
+     "name": "Plus mensal",
+     "description": "Planeador, relatório PDF, padrões"
+    },
+    "ru": {
+     "name": "Plus месячная",
+     "description": "Планировщик дня, PDF-отчёт, закономерности"
+    },
+    "sv": {
+     "name": "Plus månadsvis",
+     "description": "Dagsplanerare, PDF-rapport, mönster"
+    },
+    "tr": {
+     "name": "Plus aylık",
+     "description": "Gün planlayıcı, PDF rapor, örüntüler"
+    },
+    "zh-Hans": {
+     "name": "Plus 月度",
+     "description": "日程规划、PDF 报告、规律"
+    },
+    "zh-Hant": {
+     "name": "Plus 月繳",
+     "description": "日程規劃、PDF 報告、規律"
+    }
+   }
+  }
+ ],
+ "lifetime": {
+  "productId": "com.ferrily.app.plus.lifetime",
+  "referenceName": "Plus Lifetime",
+  "usd": "34.99",
+  "familySharable": true,
+  "localizations": {
+   "da": {
+    "name": "Plus livstid",
+    "description": "Dagsplanlægger, PDF-rapport, mønstre"
+   },
+   "de-DE": {
+    "name": "Plus lebenslang",
+    "description": "Tagesplaner, PDF-Bericht, Muster"
+   },
+   "en-AU": {
+    "name": "Plus Lifetime",
+    "description": "Day planner, PDF report, patterns"
+   },
+   "en-CA": {
+    "name": "Plus Lifetime",
+    "description": "Day planner, PDF report, patterns"
+   },
+   "en-GB": {
+    "name": "Plus Lifetime",
+    "description": "Day planner, PDF report, patterns"
+   },
+   "en-US": {
+    "name": "Plus Lifetime",
+    "description": "Day planner, PDF report, patterns"
+   },
+   "es-ES": {
+    "name": "Plus de por vida",
+    "description": "Planificador, informe PDF, patrones"
+   },
+   "es-MX": {
+    "name": "Plus de por vida",
+    "description": "Planificador, reporte PDF, patrones"
+   },
+   "fi": {
+    "name": "Plus elinikäinen",
+    "description": "Päiväsuunnittelu, PDF-raportti, toistuvuudet"
+   },
+   "fr-CA": {
+    "name": "Plus à vie",
+    "description": "Planificateur, rapport PDF, tendances"
+   },
+   "fr-FR": {
+    "name": "Plus à vie",
+    "description": "Planificateur, rapport PDF, tendances"
+   },
+   "it": {
+    "name": "Plus a vita",
+    "description": "Pianificatore, report PDF, andamenti"
+   },
+   "ja": {
+    "name": "Plus 買い切り",
+    "description": "1日のプランナー、PDFレポート、傾向"
+   },
+   "ko": {
+    "name": "Plus 평생 이용",
+    "description": "하루 플래너, PDF 리포트, 패턴"
+   },
+   "nl-NL": {
+    "name": "Plus levenslang",
+    "description": "Dagplanner, pdf-rapport, patronen"
+   },
+   "no": {
+    "name": "Plus livstid",
+    "description": "Dagsplanlegger, PDF-rapport, mønstre"
+   },
+   "pl": {
+    "name": "Plus dożywotnio",
+    "description": "Planer dnia, raport PDF, wzorce"
+   },
+   "pt-BR": {
+    "name": "Plus vitalício",
+    "description": "Planejador, relatório PDF, padrões"
+   },
+   "pt-PT": {
+    "name": "Plus vitalício",
+    "description": "Planeador, relatório PDF, padrões"
+   },
+   "ru": {
+    "name": "Plus навсегда",
+    "description": "Планировщик дня, PDF-отчёт, закономерности"
+   },
+   "sv": {
+    "name": "Plus livstid",
+    "description": "Dagsplanerare, PDF-rapport, mönster"
+   },
+   "tr": {
+    "name": "Plus ömür boyu",
+    "description": "Gün planlayıcı, PDF rapor, örüntüler"
+   },
+   "zh-Hans": {
+    "name": "Plus 终身",
+    "description": "日程规划、PDF 报告、规律"
+   },
+   "zh-Hant": {
+    "name": "Plus 終身",
+    "description": "日程規劃、PDF 報告、規律"
+   }
+  }
+ }
+}

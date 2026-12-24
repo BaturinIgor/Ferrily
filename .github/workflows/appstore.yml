@@ -1,0 +1,24 @@
+# Fills the App Store Connect record from tools/appstore/data. The file tools/appstore/RUN names the parts:
+# read (changes nothing), products (Ferrily Plus purchases with prices), texts. Nothing here submits for review.
+name: App Store record
+on:
+  workflow_dispatch:
+  push:
+    branches: [full-app]
+    paths: ["tools/appstore/**", ".github/workflows/appstore.yml"]
+concurrency:
+  group: appstore-record
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography requests
+      - name: Fill
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY || secrets.ASC_KEY_P8 }}
+        run: python3 tools/appstore/appstore.py --parts "$(cat tools/appstore/RUN)"
