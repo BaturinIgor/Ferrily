@@ -10,10 +10,47 @@ BUNDLES = [("com.ferrily.app", "Ferrily"), ("com.ferrily.app.widgets", "Ferrily 
 API = "https://api.appstoreconnect.apple.com/v1"
 
 
+def pem(raw):
+    """The key as PEM, however it was pasted: whole file, one line, base64 of the file, or only the middle part."""
+    import base64, re, textwrap
+    text = raw.strip().replace("\\n", "\n").replace("\r", "")
+    if "BEGIN" not in text:
+        try:
+            decoded = base64.b64decode(text, validate=True).decode()
+            if "BEGIN" in decoded:
+                text = decoded.strip()
+        except Exception:
+            pass
+    body = re.sub(r"-----[A-Z ]+-----", "", text)
+    body = re.sub(r"\s+", "", body)
+    return "-----BEGIN PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(body, 64)) + "\n-----END PRIVATE KEY-----\n"
+
+
+def key():
+    for name in ("ASC_PRIVATE_KEY", "P8"):
+        raw = os.environ.get(name, "")
+        print(f"{name}: {len(raw)} characters, {raw.count(chr(10)) + 1 if raw else 0} lines, header {'yes' if 'BEGIN' in raw else 'no'}")
+        if not raw.strip():
+            continue
+        try:
+            candidate = pem(raw)
+            jwt.encode({"t": 1}, candidate, algorithm="ES256")
+            print("using", name)
+            return candidate
+        except Exception as error:
+            print(f"{name} is not a usable key: {type(error).__name__}")
+    sys.exit("No usable private key. ASC_PRIVATE_KEY must hold the whole text of the AuthKey_XXXX.p8 file.")
+
+
+KEY = None
+
+
 def token():
+    global KEY
+    KEY = KEY or key()
     now = int(time.time())
     return jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": now, "exp": now + 600, "aud": "appstoreconnect-v1"},
-                      os.environ["ASC_PRIVATE_KEY"], algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"]})
+                      KEY, algorithm="ES256", headers={"kid": os.environ["ASC_KEY_ID"]})
 
 
 def call(method, path, body=None):
