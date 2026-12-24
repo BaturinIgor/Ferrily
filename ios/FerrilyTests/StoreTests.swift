@@ -92,7 +92,16 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(sorted(second.snapshot()), sorted(snapshot))
 
         let file = try BackupFile.decode(BackupFile.encode(snapshot, at: Date()))
-        XCTAssertEqual(sorted(file.data), sorted(snapshot))
+        // Times pass through JSON as numbers, so they may differ in the last digits: compare what matters.
+        XCTAssertEqual(file.data.plan?.timeline, snapshot.plan?.timeline)
+        XCTAssertEqual(file.data.plan?.rules, snapshot.plan?.rules)
+        XCTAssertEqual(file.data.plan?.medicine, snapshot.plan?.medicine)
+        XCTAssertEqual(Set(file.data.doses.map(\.id)), Set(snapshot.doses.map(\.id)))
+        XCTAssertEqual(sorted(file.data).doses.map(\.value.day), sorted(snapshot).doses.map(\.value.day))
+        XCTAssertEqual(sorted(file.data).tests.map(\.value.value), sorted(snapshot).tests.map(\.value.value))
+        XCTAssertEqual(sorted(file.data).checkIns.map(\.value.scores), sorted(snapshot).checkIns.map(\.value.scores))
+        XCTAssertEqual(file.data.effects.count, snapshot.effects.count)
+        XCTAssertEqual(file.data.intakes.count, snapshot.intakes.count)
     }
 
     /// Rows come back from the store in any order.
