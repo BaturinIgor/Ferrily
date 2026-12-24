@@ -5,8 +5,13 @@ import XCTest
 
 @MainActor
 final class StoreTests: XCTestCase {
+    /// A context stops working when its container goes away, so the test keeps them.
+    private var containers: [ModelContainer] = []
+
     private func journal() throws -> Journal {
-        Journal(context: try Store.container(inMemory: true).mainContext)
+        let container = try Store.container(inMemory: true)
+        containers.append(container)
+        return Journal(context: container.mainContext)
     }
 
     private func dose(_ day: String = "2026-12-24", slot: Int = 0) -> PlannedDose {
