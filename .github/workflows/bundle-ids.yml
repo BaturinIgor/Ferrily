@@ -1,0 +1,23 @@
+name: Bundle IDs
+
+# Registers com.ferrily.app and its widget extension in App Store Connect. Safe to run again: it skips what exists.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [full-app]
+    paths: ['.github/workflows/bundle-ids.yml', 'tools/asc_bundle_ids.py']
+
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography
+      - name: Register bundle IDs
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: python3 tools/asc_bundle_ids.py
