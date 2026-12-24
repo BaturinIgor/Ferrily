@@ -11,7 +11,7 @@ Not submitted. Igor approves the texts, prices and the submission.
 **Age rating:** 4+ (medical information: infrequent).
 
 **Keywords (100):**
-pill,vitamin,low,hemoglobin,anaemia,deficiency,tablet,coffee,timer,log,blood,test,dose,medication,intake
+pill,vitamin,low,hemoglobin,anaemia,deficiency,tablet,coffee,timer,log,blood,test,dose,medication
 
 **Promotional text (170):**
 Took your iron? Ferrily shows when the gap you set is over, on the dial, on your Lock Screen and in a widget. No

@@ -1,0 +1,122 @@
+{
+ "da": {
+  "name": "Ferrily: Jern & Jernmangel",
+  "subtitle": "Medicinpåmindelse, ferritin",
+  "keywords": "blodmangel,anæmi,piller,kosttilskud,vitamin,kaffe,timer,tablet,hæmoglobin,iron,tracker"
+ },
+ "de-DE": {
+  "name": "Ferrily: Eisen Tracker, Anämie",
+  "subtitle": "Tabletten Erinnerung, Ferritin",
+  "keywords": "eisenmangel,eisentabletten,medikamente,vitamin,nahrungsergänzung,pille,kaffee,timer,blutwerte,iron"
+ },
+ "en-AU": {
+  "name": "Ferrily: Iron Tracker, Anaemia",
+  "subtitle": "Supplement reminder, ferritin",
+  "keywords": "pill,vitamin,low,hemoglobin,anemia,deficiency,tablet,coffee,timer,log,blood,test,dose,medication"
+ },
+ "en-CA": {
+  "name": "Ferrily: Iron Tracker & Anemia",
+  "subtitle": "Supplement reminder, ferritin",
+  "keywords": "pill,vitamin,low,hemoglobin,anaemia,deficiency,tablet,coffee,timer,log,blood,test,dose,medication"
+ },
+ "en-GB": {
+  "name": "Ferrily: Iron Tracker, Anaemia",
+  "subtitle": "Supplement reminder, ferritin",
+  "keywords": "pill,vitamin,low,hemoglobin,anemia,deficiency,tablet,coffee,timer,log,blood,test,dose,medication"
+ },
+ "en-US": {
+  "name": "Ferrily: Iron Tracker & Anemia",
+  "subtitle": "Supplement reminder, ferritin",
+  "keywords": "pill,vitamin,low,hemoglobin,anaemia,deficiency,tablet,coffee,timer,log,blood,test,dose,medication"
+ },
+ "es-ES": {
+  "name": "Ferrily: Hierro y Anemia",
+  "subtitle": "Recordatorio de pastillas",
+  "keywords": "ferritina,medicamentos,suplementos,vitaminas,café,temporizador,hemoglobina,déficit,toma,iron,tracker"
+ },
+ "es-MX": {
+  "name": "Ferrily: Hierro y Anemia",
+  "subtitle": "Recordatorio de pastillas",
+  "keywords": "ferritina,medicamentos,suplementos,vitaminas,café,temporizador,hemoglobina,déficit,toma,iron,tracker"
+ },
+ "fi": {
+  "name": "Ferrily: Rauta ja Anemia",
+  "subtitle": "Lääkemuistutus, ferritiini",
+  "keywords": "raudanpuute,rautatabletti,ravintolisä,vitamiini,kahvi,ajastin,hemoglobiini,pilleri,iron,tracker"
+ },
+ "fr-CA": {
+  "name": "Ferrily: Suivi du Fer, Anémie",
+  "subtitle": "Rappel médicament, ferritine",
+  "keywords": "carence,comprimé,pilule,complément,alimentaire,vitamines,café,minuteur,prise,sang,iron,tracker"
+ },
+ "fr-FR": {
+  "name": "Ferrily: Suivi du Fer, Anémie",
+  "subtitle": "Rappel médicament, ferritine",
+  "keywords": "carence,comprimé,pilule,complément,alimentaire,vitamines,café,minuteur,prise,sang,iron,tracker"
+ },
+ "it": {
+  "name": "Ferrily: Ferro e Anemia",
+  "subtitle": "Promemoria farmaci, ferritina",
+  "keywords": "pillola,integratori,vitamine,carenza,caffè,timer,emoglobina,compresse,diario,iron,tracker"
+ },
+ "ja": {
+  "name": "Ferrily: 鉄分・貧血トラッカー",
+  "subtitle": "鉄剤の服薬リマインダーとフェリチン記録",
+  "keywords": "鉄,サプリ,サプリ管理,お薬,飲み忘れ,コーヒー,タイマー,ヘモグロビン,鉄欠乏,ビタミン,iron"
+ },
+ "ko": {
+  "name": "Ferrily: 철분·빈혈 트래커",
+  "subtitle": "철분제 복약 알림, 페리틴 기록",
+  "keywords": "영양제,약알림,복약,비타민,커피,타이머,헤모글로빈,철결핍,iron"
+ },
+ "nl-NL": {
+  "name": "Ferrily: IJzer Tracker",
+  "subtitle": "Pil herinnering, ferritine",
+  "keywords": "ijzertekort,bloedarmoede,medicijn,supplement,vitamine,koffie,timer,tabletten,hemoglobine,iron,anemie"
+ },
+ "no": {
+  "name": "Ferrily: Jern & Jernmangel",
+  "subtitle": "Medisinpåminnelse, ferritin",
+  "keywords": "blodmangel,anemi,piller,kosttilskudd,vitamin,kaffe,timer,tablett,hemoglobin,iron,tracker"
+ },
+ "pl": {
+  "name": "Ferrily: Żelazo i Anemia",
+  "subtitle": "Przypomnienie o lekach",
+  "keywords": "ferrytyna,niedobór,tabletki,suplementy,witaminy,kawa,timer,hemoglobina,iron,tracker"
+ },
+ "pt-BR": {
+  "name": "Ferrily: Ferro e Anemia",
+  "subtitle": "Lembrete de remédio, ferritina",
+  "keywords": "suplementos,vitaminas,comprimido,café,timer,hemoglobina,deficiência,pílula,iron,tracker"
+ },
+ "pt-PT": {
+  "name": "Ferrily: Ferro e Anemia",
+  "subtitle": "Lembrete medicamentos",
+  "keywords": "ferritina,suplementos,vitaminas,comprimido,café,temporizador,hemoglobina,carência,iron,tracker"
+ },
+ "ru": {
+  "name": "Ferrily: железо и анемия",
+  "subtitle": "Напоминание о таблетках",
+  "keywords": "ферритин,дефицит,гемоглобин,витамины,бады,кофе,таймер,лекарства,приём,iron,tracker"
+ },
+ "sv": {
+  "name": "Ferrily: Järn & Järnbrist",
+  "subtitle": "Medicinpåminnelse, ferritin",
+  "keywords": "blodbrist,anemi,piller,kosttillskott,vitamin,kaffe,timer,tablett,hemoglobin,iron,tracker"
+ },
+ "tr": {
+  "name": "Ferrily: Demir ve Anemi",
+  "subtitle": "İlaç hatırlatıcı, ferritin",
+  "keywords": "demir eksikliği,kansızlık,takviye,vitamin,kahve,zamanlayıcı,hemoglobin,hap,iron,tracker"
+ },
+ "zh-Hans": {
+  "name": "Ferrily: 补铁与贫血记录",
+  "subtitle": "铁剂服药提醒，铁蛋白记录",
+  "keywords": "铁,缺铁,吃药提醒,保健品,维生素,咖啡,计时,血红蛋白,iron"
+ },
+ "zh-Hant": {
+  "name": "Ferrily: 補鐵與貧血紀錄",
+  "subtitle": "鐵劑吃藥提醒，鐵蛋白紀錄",
+  "keywords": "鐵,缺鐵,吃藥提醒,保健品,維生素,咖啡,計時,血紅素,iron"
+ }
+}
