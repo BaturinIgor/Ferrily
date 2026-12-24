@@ -96,7 +96,12 @@ jobs:
           git add design/screens ios/Localization/keys.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Screens: $(ls design/screens/*.png | wc -l | tr -d ' ') pictures [skip ci]"
-          git push origin HEAD:${{ github.head_ref || github.ref_name }}
+          # Someone may have pushed while this ran: put the pictures on top and try again.
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin ${{ github.head_ref || github.ref_name }} && git push origin HEAD:${{ github.head_ref || github.ref_name }} && exit 0
+            sleep 10
+          done
+          exit 1
       - name: Upload results
         if: failure()
         uses: actions/upload-artifact@v4
