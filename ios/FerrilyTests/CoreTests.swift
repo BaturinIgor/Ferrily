@@ -202,6 +202,42 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(items.map(\.at), [at(8, 18)])
     }
 
+    func testCheckInReminderAWeekAfterTheLastOne() {
+        func when(_ last: Date, now: Date) -> [Date] {
+            plan(Schedule(), options: .init(dose: false, lastCheckIn: last), now: now).items.map(\.at)
+        }
+        XCTAssertEqual(when(at(1, 9), now: at(5, 12)), [at(8, 18, 30)])
+        XCTAssertEqual(when(at(1, 9), now: at(20, 12)), [at(20, 18, 30)])
+        XCTAssertEqual(when(at(1, 9), now: at(20, 19)), [at(21, 18, 30)])
+    }
+
+    // MARK: Course
+
+    func testCourseNumbersNeverReset() {
+        let doses = takenDays([1, 2, 5, 9]) + [DoseRecord(day: "2027-01-03", slot: 0, takenAt: nil)]
+        let tests = [TestRecord(marker: .ferritin, value: 9, unit: .ngPerML, at: at(4, 9))]
+        let c = CourseStats.make(started: at(1, 8), doses: doses, tests: tests, checkIns: [], nextTest: at(20, 9),
+                                 now: at(10, 23), calendar: cal)
+        XCTAssertEqual(c, CourseStats(day: 10, dosesTaken: 4, sinceLastTest: 2, daysToNextTest: 10, checkInDue: true))
+    }
+
+    func testCheckInIsNotDueRightAfterOne() {
+        let recent = [CheckInRecord(scores: ["energy": 3], at: at(8, 9))]
+        let c = CourseStats.make(started: at(1, 8), doses: [], tests: [], checkIns: recent, nextTest: at(2, 9), now: at(10, 9), calendar: cal)
+        XCTAssertFalse(c.checkInDue)
+        XCTAssertNil(c.daysToNextTest)
+        XCTAssertNil(c.sinceLastTest)
+    }
+
+    func testMilestonesAndTrend() {
+        XCTAssertEqual(CourseStats.milestone(afterDose: 1), .firstDose)
+        XCTAssertEqual(CourseStats.milestone(afterDose: 30), .doses(30))
+        XCTAssertNil(CourseStats.milestone(afterDose: 31))
+        let records = [CheckInRecord(scores: ["energy": 4], at: at(9, 9)), CheckInRecord(scores: ["energy": 2, "legs": 1], at: at(2, 9))]
+        XCTAssertEqual(FeelingTrend.points(.energy, in: records).map(\.score), [2, 4])
+        XCTAssertEqual(FeelingTrend.points(.legs, in: records).count, 1)
+    }
+
     // MARK: Schedule history
 
     func testANewScheduleLeavesThePastAlone() {
@@ -306,9 +342,10 @@ final class CoreTests: XCTestCase {
         var s = Snapshot()
         s.plan = .init(createdAt: at(1, 8), medicine: "Iron", dose: "1", timeline: ScheduleTimeline(Schedule()), rules: GapRule.starting,
                        habits: [Habit(item: .dairy, minute: 480)], wake: 420, sleep: 1380, tabletsLeft: 20, tabletsPerDose: 1,
-                       nextBloodTest: nil, questions: "?")
+                       nextBloodTest: nil, questions: "?", notes: "orange juice", theme: .ocean)
         s.doses = [.init(id: UUID(), value: DoseRecord(day: "2027-01-05", slot: 0, takenAt: at(5, 10)), loggedAt: at(5, 10), deletedAt: at(6, 1))]
         s.tests = [.init(id: UUID(), value: TestRecord(marker: .crp, value: 1.5, unit: .mgPerL, at: at(2, 9)), note: "lab", loggedAt: at(2, 9))]
+        s.checkIns = [.init(id: UUID(), value: CheckInRecord(scores: ["energy": 4], at: at(6, 9)), loggedAt: at(6, 9))]
         XCTAssertEqual(try BackupFile.decode(BackupFile.encode(s, at: at(7, 7))).data, s)
     }
 

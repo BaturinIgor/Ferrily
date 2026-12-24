@@ -2,7 +2,7 @@ import Foundation
 
 /// Which reminders to schedule. Pure, so it can be tested; the wording lives in the UI layer.
 struct ReminderPlan: Equatable {
-    enum Kind: String { case dose, windowOver, lastCall, refill, bloodTest }
+    enum Kind: String { case dose, windowOver, lastCall, refill, bloodTest, checkIn }
 
     struct Item: Equatable {
         let id: String
@@ -21,6 +21,9 @@ struct ReminderPlan: Equatable {
         var tabletsLeft: Int? = nil
         var tabletsPerDose = 1
         var nextBloodTest: Date? = nil
+        /// One quiet notification a week: the check-in and the week's numbers together.
+        var checkIn = true
+        var lastCheckIn: Date? = nil
     }
 
     /// iOS keeps the 64 soonest requests and drops the rest, so the list is cut here, soonest first.
@@ -58,6 +61,13 @@ struct ReminderPlan: Equatable {
         if let test = options.nextBloodTest, let dayBefore = calendar.date(byAdding: .day, value: -1, to: test),
            let at = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: dayBefore), at > now {
             items.append(Item(id: "blood-test", kind: .bloodTest, at: at))
+        }
+        if options.checkIn, let last = options.lastCheckIn,
+           let due = calendar.date(byAdding: .day, value: CourseStats.checkInEvery, to: calendar.startOfDay(for: last)),
+           let at = calendar.date(bySettingHour: 18, minute: 30, second: 0, of: max(due, calendar.startOfDay(for: now))) {
+            // Already past 18:30 today: tomorrow evening.
+            let when = at > now ? at : calendar.date(byAdding: .day, value: 1, to: at) ?? at
+            items.append(Item(id: "check-in", kind: .checkIn, at: when))
         }
         return ReminderPlan(items: Array(items.sorted { $0.at < $1.at }.prefix(limit)))
     }

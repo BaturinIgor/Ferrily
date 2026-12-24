@@ -15,6 +15,18 @@ struct Snapshot: Codable, Equatable {
         var tabletsPerDose: Int
         var nextBloodTest: Date?
         var questions: String
+        /// What the user takes their iron with, in their own words.
+        var notes: String = ""
+        var theme: DialTheme = .ember
+        var reminders: Reminders = Reminders()
+    }
+
+    struct Reminders: Codable, Equatable {
+        var dose = true
+        var windowOver = true
+        var lastCall = true
+        var refill = true
+        var checkIn = true
     }
 
     /// One row of any kind. `deletedAt` travels along, so a restore keeps "Recently deleted".
@@ -31,8 +43,11 @@ struct Snapshot: Codable, Equatable {
     var intakes: [Row<Intake>] = []
     var effects: [Row<EffectRecord>] = []
     var tests: [Row<TestRecord>] = []
+    var checkIns: [Row<CheckInRecord>] = []
 
-    var isEmpty: Bool { plan == nil && doses.isEmpty && intakes.isEmpty && effects.isEmpty && tests.isEmpty }
+    var isEmpty: Bool {
+        plan == nil && doses.isEmpty && intakes.isEmpty && effects.isEmpty && tests.isEmpty && checkIns.isEmpty
+    }
 }
 
 struct BackupFile: Codable {
