@@ -217,8 +217,8 @@ final class CoreTests: XCTestCase {
             plan(Schedule(), options: .init(dose: false, lastCheckIn: last), now: now).items.map(\.at)
         }
         XCTAssertEqual(when(at(1, 9), now: at(5, 12)), [at(8, 18, 30)])
-        XCTAssertEqual(when(at(1, 9), now: at(20, 12)), [at(20, 18, 30)])
-        XCTAssertEqual(when(at(1, 9), now: at(20, 19)), [at(21, 18, 30)])
+        XCTAssertEqual(when(at(1, 9), now: at(20, 12)), [at(22, 18, 30)])
+        XCTAssertEqual(when(at(1, 9), now: at(22, 19)), [at(29, 18, 30)])
     }
 
     // MARK: Course
