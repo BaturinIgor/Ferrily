@@ -7,7 +7,7 @@
 "%@, one payment, no subscription" = "%@, én betaling, intet abonnement";
 "%@, week by week" = "%@, uge for uge";
 "%@, weekly, 1 to 5: %@" = "%1$@, ugentligt, 1 til 5: %2$@";
-"%@: %lld days, at worst %@" = "%1$@: %2$lld dage, værst %3$@";
+"%@: %lld days, at worst %@" = "%1$@, dage: %2$lld, værst %3$@";
 "%@: %lld of 5" = "%1$@: %2$lld af 5";
 "%@: on %lld of %lld days with iron and %lld of %lld days without." = "%1$@: på %2$lld af %3$lld dage med jern og %4$lld af %5$lld dage uden.";
 "%lld on" = "%lld slået til";

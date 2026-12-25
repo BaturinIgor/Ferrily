@@ -6,7 +6,7 @@
  "%@, one payment, no subscription": "%@, einmalige Zahlung, kein Abo",
  "%@, week by week": "%@, Woche für Woche",
  "%@, weekly, 1 to 5: %@": "%1$@, wöchentlich, 1 bis 5: %2$@",
- "%@: %lld days, at worst %@": "%1$@: %2$lld Tage, im schlimmsten Fall %3$@",
+ "%@: %lld days, at worst %@": "%1$@, Tage: %2$lld, im schlimmsten Fall %3$@",
  "%@: %lld of 5": "%1$@: %2$lld von 5",
  "%@: on %lld of %lld days with iron and %lld of %lld days without.": "%1$@: an %2$lld von %3$lld Tagen mit Eisen und an %4$lld von %5$lld Tagen ohne.",
  "%lld doses logged on this course.": {

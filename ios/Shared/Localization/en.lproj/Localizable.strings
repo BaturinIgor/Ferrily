@@ -7,7 +7,7 @@
 "%@, one payment, no subscription" = "%@, one payment, no subscription";
 "%@, week by week" = "%@, week by week";
 "%@, weekly, 1 to 5: %@" = "%1$@, weekly, 1 to 5: %2$@";
-"%@: %lld days, at worst %@" = "%1$@: %2$lld days, at worst %3$@";
+"%@: %lld days, at worst %@" = "%1$@, days: %2$lld, at worst %3$@";
 "%@: %lld of 5" = "%1$@: %2$lld of 5";
 "%@: on %lld of %lld days with iron and %lld of %lld days without." = "%1$@: on %2$lld of %3$lld days with iron and %4$lld of %5$lld days without.";
 "%lld on" = "%lld on";

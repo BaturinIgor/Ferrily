@@ -6,7 +6,7 @@
  "%@, one payment, no subscription": "%@, en betalning, ingen prenumeration",
  "%@, week by week": "%@, vecka för vecka",
  "%@, weekly, 1 to 5: %@": "%1$@, varje vecka, 1 till 5: %2$@",
- "%@: %lld days, at worst %@": "%1$@: %2$lld dagar, som värst %3$@",
+ "%@: %lld days, at worst %@": "%1$@, dagar: %2$lld, som värst %3$@",
  "%@: %lld of 5": "%1$@: %2$lld av 5",
  "%@: on %lld of %lld days with iron and %lld of %lld days without.": "%1$@: %2$lld av %3$lld dagar med järn och %4$lld av %5$lld dagar utan.",
  "%lld doses logged on this course.": {
