@@ -84,8 +84,10 @@ struct TodayView: View {
                     .padding(.bottom, Metrics.gap)
                 }
             }
-            // Scrolled rows must not show through the status bar.
-            Color(hex: plan.theme.colors[0]).frame(height: 1).ignoresSafeArea(edges: .top).allowsHitTesting(false)
+            // Scrolled rows must not show through the status bar: a background reaches up into the safe area.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Color.clear.frame(height: 0).background(Color(hex: plan.theme.colors[0]))
+            }
         }
     }
 
