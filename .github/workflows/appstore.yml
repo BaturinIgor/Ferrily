@@ -21,4 +21,8 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY || secrets.ASC_KEY_P8 }}
-        run: python3 tools/appstore/appstore.py --parts "$(cat tools/appstore/RUN)"
+        run: |
+          # The screenshots live in the branch store-screens (made by the Store screenshots workflow).
+          mkdir -p "$RUNNER_TEMP/shots"
+          if git fetch -q origin store-screens; then git --work-tree="$RUNNER_TEMP/shots" checkout FETCH_HEAD -- .; git reset -q; fi
+          python3 tools/appstore/appstore.py --parts "$(cat tools/appstore/RUN)" --shots "$RUNNER_TEMP/shots"

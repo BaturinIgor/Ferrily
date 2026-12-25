@@ -614,7 +614,7 @@ def sync_screenshots(asc, version_id, shots_dir):
     locs = {l["attributes"]["locale"]: l["id"] for l in asc.all(f"/v1/appStoreVersions/{version_id}/appStoreVersionLocalizations")}
     for loc, loc_id in sorted(locs.items()):
         lang = SHOT_LANG.get(loc)
-        files = sorted(p for p in (shots_dir / lang).glob("[0-9]-*.png")) if lang else []
+        files = sorted(p for p in (shots_dir / lang).glob("[0-9][0-9].png")) if lang else []
         if not files:
             print(f"  {loc}: no screenshots for {lang}, App Store shows the English ones")
             continue
