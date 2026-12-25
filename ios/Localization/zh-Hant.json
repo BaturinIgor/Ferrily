@@ -290,7 +290,7 @@
  "Take it with you": "隨身帶著",
  "Taken": "已服用",
  "Taken at %@": "%@ 服用",
- "Taken outside every gap set: %lld of %lld": "在所有已設間隔之外服用：%2$lld 次中有 %1$lld 次",
+ "Doses with every gap kept: %lld of %lld": "遵守所有間隔服用：%2$lld 次中有 %1$lld 次",
  "Tap Edit, then Add Widget, and search for Ferrily.": "點一下「編輯」，再點「加入小工具」，然後搜尋 Ferrily。",
  "Tap a day to see or fix what was logged.": "點一下某一天，查看或更正記錄。",
  "Tells you when the gap you set around your iron ends, or when your next iron is.": "告訴您為鐵劑設定的間隔何時結束，或下次鐵劑是什麼時候。",

@@ -285,7 +285,7 @@
 "Take it with you" = "Take it with you";
 "Taken" = "Taken";
 "Taken at %@" = "Taken at %@";
-"Taken outside every gap set: %lld of %lld" = "Taken outside every gap set: %1$lld of %2$lld";
+"Doses with every gap kept: %lld of %lld" = "Doses with every gap kept: %1$lld of %2$lld";
 "Tap Edit, then Add Widget, and search for Ferrily." = "Tap Edit, then Add Widget, and search for Ferrily.";
 "Tap a day to see or fix what was logged." = "Tap a day to see or fix what was logged.";
 "Tells you when the gap you set around your iron ends, or when your next iron is." = "Tells you when the gap you set around your iron ends, or when your next iron is.";

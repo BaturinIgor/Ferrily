@@ -292,7 +292,7 @@
  "Take it with you": "Ota se mukaan",
  "Taken": "Otettu",
  "Taken at %@": "Otettu klo %@",
- "Taken outside every gap set: %lld of %lld": "Otettu kaikkien asetettujen välien ulkopuolella: %1$lld/%2$lld",
+ "Doses with every gap kept: %lld of %lld": "Annokset, joissa kaikki välit pitivät: %1$lld/%2$lld",
  "Tap Edit, then Add Widget, and search for Ferrily.": "Napauta Muokkaa, sitten Lisää widgetti, ja hae Ferrily.",
  "Tap a day to see or fix what was logged.": "Napauta päivää, niin näet kirjaukset tai voit korjata niitä.",
  "Tells you when the gap you set around your iron ends, or when your next iron is.": "Kertoo, milloin raudan ympärille asettamasi väli päättyy tai milloin seuraava rautasi on.",

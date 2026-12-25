@@ -93,11 +93,6 @@ jobs:
               -only-testing:FerrilyUITests/DesignCatalogUITests/testLight \
               > "screenshots-$1.log" 2>&1 || echo "::warning::Screens in $1 failed"
           done
-          # Last, because it leaves the simulator on its Lock Screen: the countdown as a Live Activity.
-          TEST_RUNNER_DESIGN_LOCK=1 xcodebuild test-without-building -project Ferrily.xcodeproj -scheme Screenshots \
-            -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:FerrilyUITests/DesignCatalogUITests/testLockScreen \
-            > screenshots-lock.log 2>&1 || { echo "::warning::Lock Screen picture failed"; tail -30 screenshots-lock.log; }
       - name: Save the pictures and the list of strings to the branch screens
         if: github.event_name != 'pull_request'
         env:

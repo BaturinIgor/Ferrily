@@ -292,7 +292,7 @@
  "Take it with you": "Zum Mitnehmen",
  "Taken": "Eingenommen",
  "Taken at %@": "Eingenommen um %@",
- "Taken outside every gap set: %lld of %lld": "Außerhalb aller eingestellten Abstände eingenommen: %1$lld von %2$lld",
+ "Doses with every gap kept: %lld of %lld": "Dosen, bei denen alle Abstände eingehalten wurden: %1$lld von %2$lld",
  "Tap Edit, then Add Widget, and search for Ferrily.": "Auf „Bearbeiten“ tippen, dann auf „Widget hinzufügen“, und nach Ferrily suchen.",
  "Tap a day to see or fix what was logged.": "Auf einen Tag tippen, um Einträge zu sehen oder zu korrigieren.",
  "Tells you when the gap you set around your iron ends, or when your next iron is.": "Sagt, wann der eingestellte Abstand rund um das Eisen endet oder wann das nächste Eisen ansteht.",

@@ -6,7 +6,8 @@
   "seven": "Hver dag, hver anden dag\neller valgte dage",
   "six": "Dine intervaller,\nsom du har fået at vide",
   "three": "Hver dosis\ni én kalender",
-  "two": "Ti sekunder om ugen:\nhvordan du havde det"
+  "two": "Ti sekunder om ugen:\nhvordan du havde det",
+  "lock": "Nedtællingen\npå din låseskærm"
  },
  "de": {
   "five": "Eine Übersicht\nfür den Arzttermin",
@@ -15,7 +16,8 @@
   "seven": "Täglich, jeden zweiten Tag\noder an gewählten Tagen",
   "six": "Deine Abstände, so wie\nes dir gesagt wurde",
   "three": "Jede Dosis\nin einem Kalender",
-  "two": "Zehn Sekunden pro Woche:\nwie es dir ging"
+  "two": "Zehn Sekunden pro Woche:\nwie es dir ging",
+  "lock": "Der Countdown\nauf dem Sperrbildschirm"
  },
  "es": {
   "five": "Un resumen listo\npara tu médico",
@@ -24,7 +26,8 @@
   "seven": "A diario, en días alternos\no los días que elijas",
   "six": "Tus intervalos, tal como\nte indicaron",
   "three": "Cada dosis\nen un solo calendario",
-  "two": "Diez segundos a la semana:\ncómo te sentiste"
+  "two": "Diez segundos a la semana:\ncómo te sentiste",
+  "lock": "La cuenta atrás\nen tu pantalla de bloqueo"
  },
  "fi": {
   "five": "Yhteenveto valmiina\nlääkärillesi",
@@ -33,7 +36,8 @@
   "seven": "Joka päivä, joka toinen\ntai valittuina päivinä",
   "six": "Välisi juuri niin\nkuin sinua ohjeistettiin",
   "three": "Jokainen annos\nyhdessä kalenterissa",
-  "two": "10 sekuntia viikossa:\nmillainen olo oli"
+  "two": "10 sekuntia viikossa:\nmillainen olo oli",
+  "lock": "Lähtölaskenta\nlukitulla näytöllä"
  },
  "fr": {
   "five": "Un résumé prêt\npour votre médecin",
@@ -42,7 +46,8 @@
   "seven": "Chaque jour, un jour sur\ndeux ou jours choisis",
   "six": "Vos intervalles, réglés\ncomme on vous l'a dit",
   "three": "Chaque prise\nsur un seul calendrier",
-  "two": "Dix secondes par semaine :\ncomment ça allait"
+  "two": "Dix secondes par semaine :\ncomment ça allait",
+  "lock": "Le compte à rebours\nsur l'écran verrouillé"
  },
  "it": {
   "five": "Un riepilogo pronto\nper il tuo medico",
@@ -51,7 +56,8 @@
   "seven": "Ogni giorno, a giorni\nalterni o in giorni scelti",
   "six": "I tuoi intervalli, come\nti è stato indicato",
   "three": "Ogni dose\nin un unico calendario",
-  "two": "Dieci secondi a settimana:\ncom'è andata"
+  "two": "Dieci secondi a settimana:\ncom'è andata",
+  "lock": "Il conto alla rovescia\nsulla schermata di blocco"
  },
  "ja": {
   "five": "医師に見せる\nまとめを用意",
@@ -60,7 +66,8 @@
   "seven": "毎日、1日おき\n選んだ曜日でも",
   "six": "言われたとおりに\n間隔を設定",
   "three": "すべての服用を\nひとつのカレンダーに",
-  "two": "週に10秒\n体調をふり返る"
+  "two": "週に10秒\n体調をふり返る",
+  "lock": "カウントダウンは\nロック画面にも"
  },
  "ko": {
   "five": "의사에게 보여 줄\n요약이 준비돼요",
@@ -69,7 +76,8 @@
   "seven": "매일, 격일\n또는 선택한 요일",
   "six": "안내받은 대로\n내 간격 설정",
   "three": "모든 복용을\n캘린더 하나에",
-  "two": "일주일에 10초\n컨디션 돌아보기"
+  "two": "일주일에 10초\n컨디션 돌아보기",
+  "lock": "카운트다운을\n잠금 화면에서"
  },
  "nb": {
   "five": "En oversikt klar\ntil legen din",
@@ -78,7 +86,8 @@
   "seven": "Hver dag, annenhver dag\neller valgte dager",
   "six": "Dine intervaller,\nslik du har fått beskjed",
   "three": "Hver dose\ni én kalender",
-  "two": "Ti sekunder i uken:\nhvordan du hadde det"
+  "two": "Ti sekunder i uken:\nhvordan du hadde det",
+  "lock": "Nedtellingen\npå låst skjerm"
  },
  "nl": {
   "five": "Een overzicht, klaar\nvoor je arts",
@@ -87,7 +96,8 @@
   "seven": "Elke dag, om de dag\nof op gekozen dagen",
   "six": "Je tussenpozen, ingesteld\nzoals je is verteld",
   "three": "Elke dosis\nin één kalender",
-  "two": "Tien seconden per week:\nhoe je je voelde"
+  "two": "Tien seconden per week:\nhoe je je voelde",
+  "lock": "De afteller\nop je toegangsscherm"
  },
  "pl": {
   "five": "Podsumowanie gotowe\ndla lekarza",
@@ -96,7 +106,8 @@
   "seven": "Codziennie, co drugi dzień\nlub w wybrane dni",
   "six": "Twoje odstępy, ustawione\nwedług zaleceń",
   "three": "Każda dawka\nw jednym kalendarzu",
-  "two": "10 sekund w tygodniu:\nTwoje samopoczucie"
+  "two": "10 sekund w tygodniu:\nTwoje samopoczucie",
+  "lock": "Odliczanie\nna ekranie blokady"
  },
  "pt-BR": {
   "five": "Um resumo pronto\npara seu médico",
@@ -105,7 +116,8 @@
   "seven": "Todo dia, dia sim, dia não\nou em dias escolhidos",
   "six": "Seus intervalos, do jeito\nque orientaram você",
   "three": "Todas as doses\nem um só calendário",
-  "two": "Dez segundos por semana:\ncomo você se sentiu"
+  "two": "Dez segundos por semana:\ncomo você se sentiu",
+  "lock": "A contagem regressiva\nna sua Tela Bloqueada"
  },
  "pt-PT": {
   "five": "Um resumo pronto\npara o seu médico",
@@ -114,7 +126,8 @@
   "seven": "Todos os dias, dia sim,\ndia não ou dias escolhidos",
   "six": "Os seus intervalos,\ncomo lhe foi indicado",
   "three": "Todas as doses\nnum só calendário",
-  "two": "Dez segundos por semana:\ncomo se sentiu"
+  "two": "Dez segundos por semana:\ncomo se sentiu",
+  "lock": "A contagem decrescente\nno ecrã bloqueado"
  },
  "ru": {
   "five": "Сводка для врача\nуже готова",
@@ -123,7 +136,8 @@
   "seven": "Каждый день, через день\nили по выбранным дням",
   "six": "Ваши интервалы — так,\nкак вам сказали",
   "three": "Каждая доза\nв одном календаре",
-  "two": "Десять секунд в неделю:\nкак вы себя чувствовали"
+  "two": "Десять секунд в неделю:\nкак вы себя чувствовали",
+  "lock": "Обратный отсчёт\nна экране блокировки"
  },
  "sv": {
   "five": "En sammanfattning\nklar för din läkare",
@@ -132,7 +146,8 @@
   "seven": "Varje dag, varannan dag\neller valda dagar",
   "six": "Dina mellanrum, inställda\nsom du har fått veta",
   "three": "Alla doser\ni en och samma kalender",
-  "two": "Tio sekunder i veckan:\nhur du har mått"
+  "two": "Tio sekunder i veckan:\nhur du har mått",
+  "lock": "Nedräkningen\npå din låsskärm"
  },
  "tr": {
   "five": "Doktorunuz için\nhazır bir özet",
@@ -141,7 +156,8 @@
   "seven": "Her gün, gün aşırı\nveya seçilen günler",
   "six": "Aralarınız, size\nsöylendiği gibi",
   "three": "Her doz\ntek takvimde",
-  "two": "Haftada on saniye:\nnasıl hissettiniz"
+  "two": "Haftada on saniye:\nnasıl hissettiniz",
+  "lock": "Geri sayım\nkilit ekranında"
  },
  "zh-Hans": {
   "five": "给医生的摘要\n随时备好",
@@ -150,7 +166,8 @@
   "seven": "每天、隔天\n或指定日期",
   "six": "您的间隔\n按医嘱设定",
   "three": "每次服药\n尽在一张日历",
-  "two": "每周十秒\n记下这周的感受"
+  "two": "每周十秒\n记下这周的感受",
+  "lock": "倒计时\n就在锁定屏幕上"
  },
  "zh-Hant": {
   "five": "給醫師的摘要\n隨時備妥",
@@ -159,6 +176,7 @@
   "seven": "每天、隔天\n或指定日",
   "six": "您的間隔\n依醫囑設定",
   "three": "每次服藥\n都在一份行事曆",
-  "two": "每週十秒\n記下這週的感受"
+  "two": "每週十秒\n記下這週的感受",
+  "lock": "倒數計時\n就在鎖定畫面上"
  }
 }

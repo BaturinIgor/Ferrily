@@ -1168,7 +1168,7 @@
    "en": "Taken at %@",
    "note": ""
   },
-  "Taken outside every gap set: %lld of %lld": {
+  "Doses with every gap kept: %lld of %lld": {
    "en": "Taken outside every gap set: %1$lld of %2$lld",
    "note": ""
   },

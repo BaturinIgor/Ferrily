@@ -290,7 +290,7 @@
  "Take it with you": "データを持ち運ぶ",
  "Taken": "服用済み",
  "Taken at %@": "%@に服用",
- "Taken outside every gap set: %lld of %lld": "設定したすべての間隔の外で服用:%2$lld回中%1$lld回",
+ "Doses with every gap kept: %lld of %lld": "すべての間隔を守って服用:%2$lld回中%1$lld回",
  "Tap Edit, then Add Widget, and search for Ferrily.": "「編集」、「ウィジェットを追加」の順にタップし、Ferrilyを検索します。",
  "Tap a day to see or fix what was logged.": "日付をタップすると、記録の確認や修正ができます。",
  "Tells you when the gap you set around your iron ends, or when your next iron is.": "鉄剤の前後に設定した間隔が終わる時刻、または次の鉄剤の時刻をお知らせします。",

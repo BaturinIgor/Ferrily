@@ -285,7 +285,7 @@
 "Take it with you" = "Neem het mee";
 "Taken" = "Ingenomen";
 "Taken at %@" = "Ingenomen om %@";
-"Taken outside every gap set: %lld of %lld" = "Ingenomen buiten elke ingestelde tussenpoos: %1$lld van %2$lld";
+"Doses with every gap kept: %lld of %lld" = "Doses met alle tussenpozen aangehouden: %1$lld van %2$lld";
 "Tap Edit, then Add Widget, and search for Ferrily." = "Tik op ‘Wijzig’, dan op ‘Voeg widget toe’ en zoek naar Ferrily.";
 "Tap a day to see or fix what was logged." = "Tik op een dag om te zien of te corrigeren wat er is genoteerd.";
 "Tells you when the gap you set around your iron ends, or when your next iron is." = "Vertelt je wanneer de tussenpoos die je rond je ijzer hebt ingesteld eindigt, of wanneer je volgende ijzer is.";

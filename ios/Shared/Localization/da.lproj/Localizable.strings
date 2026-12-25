@@ -285,7 +285,7 @@
 "Take it with you" = "Tag det med";
 "Taken" = "Taget";
 "Taken at %@" = "Taget kl. %@";
-"Taken outside every gap set: %lld of %lld" = "Taget uden for alle indstillede intervaller: %1$lld af %2$lld";
+"Doses with every gap kept: %lld of %lld" = "Doser med alle intervaller overholdt: %1$lld af %2$lld";
 "Tap Edit, then Add Widget, and search for Ferrily." = "Tryk på Rediger, derefter Tilføj widget, og søg efter Ferrily.";
 "Tap a day to see or fix what was logged." = "Tryk på en dag for at se eller rette det, der blev logget.";
 "Tells you when the gap you set around your iron ends, or when your next iron is." = "Fortæller dig, hvornår det interval, du har indstillet omkring dit jern, slutter, eller hvornår dit næste jern er.";

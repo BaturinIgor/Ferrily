@@ -41,7 +41,7 @@ struct PaywallView: View {
                     } else {
                         plans
                     }
-                    legal
+                    if store.isPlus { legal }
                 }
                 .screen()
             }
@@ -74,12 +74,12 @@ struct PaywallView: View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: feature.symbol)
                 .font(.title3).foregroundStyle(Palette.accent)
-                .frame(width: 44, height: 44)
-                .background(Palette.accentSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .frame(width: 40, height: 40)
+                .background(Palette.accentSoft, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(verbatim: feature.title).font(.headline).foregroundStyle(Palette.ink)
-                Text(verbatim: feature.summary).font(.subheadline).foregroundStyle(Palette.muted)
+                Text(verbatim: feature.summary).font(.footnote).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -125,8 +125,8 @@ struct PaywallView: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .padding(.horizontal, 16).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .stroke(selected ? Palette.accent : Palette.line, lineWidth: selected ? 2 : 1))
@@ -188,8 +188,13 @@ struct PaywallView: View {
             .accessibilityIdentifier("buyPlus")
             Text(verbatim: terms).font(.caption).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            // Always on screen, whatever the scroll position.
+            HStack(spacing: 16) { legalButtons }
+                .font(.caption.weight(.semibold))
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .buttonStyle(LinkRow())
         }
-        .padding(.horizontal, Metrics.edge).padding(.top, 12).padding(.bottom, 8)
+        .padding(.horizontal, Metrics.edge).padding(.top, 12).padding(.bottom, 0)
         .background(.bar)
     }
 
@@ -206,12 +211,15 @@ struct PaywallView: View {
         }
     }
 
+    @ViewBuilder
+    private var legalButtons: some View {
+        Button("Restore purchases") { Task { busy = true; await store.restore(); busy = false } }
+        Button("Terms of Use") { openURL(Plus.termsOfUse) }
+        Button("Privacy Policy") { openURL(Plus.privacyPolicy) }
+    }
+
     private var legal: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button("Restore purchases") { Task { busy = true; await store.restore(); busy = false } }
-            Button("Terms of Use") { openURL(Plus.termsOfUse) }
-            Button("Privacy Policy") { openURL(Plus.privacyPolicy) }
-        }
+        VStack(alignment: .leading, spacing: 0) { legalButtons }
         .font(.footnote.weight(.semibold))
         .buttonStyle(LinkRow())
         .frame(maxWidth: .infinity, alignment: .leading)

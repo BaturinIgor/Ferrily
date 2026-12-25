@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   shots:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 240
     defaults:
       run:
@@ -60,19 +60,13 @@ jobs:
             set -- $PAIR
             mkdir -p "$OUT/$1"
             TEST_RUNNER_DESIGN_DIR="$OUT/$1" TEST_RUNNER_DESIGN_LANG="$1" TEST_RUNNER_DESIGN_LOCALE="$2" \
-            TEST_RUNNER_DESIGN_ONLY="01-today,02-course,03-doctor,09-setup-gaps,11-paywall,12-check-in,16-schedule$( [ "$1" = en ] && echo ,19-planner )" \
+            TEST_RUNNER_DESIGN_ONLY="01-today,02-course,03-doctor,14-widget-help,11-paywall,12-check-in,16-schedule$( [ "$1" = en ] && echo ,19-planner )" \
               xcodebuild test-without-building -project Ferrily.xcodeproj -scheme Screenshots \
               -destination "id=${{ steps.sim.outputs.udid }}" \
               -only-testing:FerrilyUITests/DesignCatalogUITests/testLight > "shots-$1.log" 2>&1 \
               || { echo "::warning::Screens in $1 failed"; tail -20 "shots-$1.log"; }
             echo "$1: $(ls "$OUT/$1" | wc -l | tr -d ' ') pictures"
           done
-          # Last, because it leaves the simulator on its Lock Screen: the countdown as a Live Activity.
-          TEST_RUNNER_DESIGN_DIR="$OUT/en" TEST_RUNNER_DESIGN_LANG=en TEST_RUNNER_DESIGN_LOCALE=en_US TEST_RUNNER_DESIGN_LOCK=1 \
-            xcodebuild test-without-building -project Ferrily.xcodeproj -scheme Screenshots \
-            -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:FerrilyUITests/DesignCatalogUITests/testLockScreen > shots-lock.log 2>&1 \
-            || { echo "::warning::Lock Screen picture failed"; tail -20 shots-lock.log; }
       - uses: actions/upload-artifact@v4
         with:
           name: shots
@@ -99,8 +93,6 @@ jobs:
             python3 tools/appstore/frames.py "shots/$L" "$OUT/$L" "$L"
             cp "shots/$L/11-paywall-light.png" "$OUT/$L/paywall.png" || true
           done
-          cp shots/en/00-lock-light.png "$OUT/en/raw-lock.png" || true
-          cp shots/en/01-today-b-light.png "$OUT/en/raw-today-b.png" || true
           cp shots/en/19-planner-light.png "$OUT/en/raw-planner.png" || true
           cd "$OUT"
           git init -q

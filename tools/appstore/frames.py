@@ -27,11 +27,12 @@ def load_font(size):
 TOP, BOTTOM = (58, 14, 8), (178, 62, 30)  # the app's ember gradient
 
 SHOTS = [
-    ("01-today-light.png", "one"), ("09-setup-gaps-light.png", "six"), ("02-course-light.png", "three"),
+    ("01-today-light.png", "one"), ("14-widget-help-light.png", "lock"), ("02-course-light.png", "three"),
     ("02-course-b-light.png", "four"), ("03-doctor-light.png", "five"), ("16-schedule-light.png", "seven"),
     ("12-check-in-light.png", "two"),
 ]
 CAPTIONS = {"en": {
+    "lock": "The countdown,\nright on your Lock Screen",
     "one": "Took your iron?\nSee when your coffee gap ends",
     "two": "Ten seconds a week:\nhow you felt",
     "seven": "Every day, every other day\nor chosen days",

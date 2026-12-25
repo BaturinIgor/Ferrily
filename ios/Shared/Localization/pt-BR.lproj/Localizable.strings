@@ -285,7 +285,7 @@
 "Take it with you" = "Leve com você";
 "Taken" = "Tomado";
 "Taken at %@" = "Tomado às %@";
-"Taken outside every gap set: %lld of %lld" = "Tomadas fora de todos os intervalos definidos: %1$lld de %2$lld";
+"Doses with every gap kept: %lld of %lld" = "Doses com todos os intervalos respeitados: %1$lld de %2$lld";
 "Tap Edit, then Add Widget, and search for Ferrily." = "Toque em Editar, depois em Adicionar Widget, e busque Ferrily.";
 "Tap a day to see or fix what was logged." = "Toque em um dia para ver ou corrigir o que foi registrado.";
 "Tells you when the gap you set around your iron ends, or when your next iron is." = "Diz quando termina o intervalo que você definiu em torno do ferro ou quando é o seu próximo ferro.";

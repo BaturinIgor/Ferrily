@@ -134,6 +134,7 @@ struct WidgetHelpView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Metrics.gap) {
+                    lockPreview
                     ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                         HStack(alignment: .top, spacing: 14) {
                             Text(verbatim: "\(index + 1)")
@@ -157,7 +158,40 @@ struct WidgetHelpView: View {
             .navigationTitle("Add the widget")
             .navigationBarTitleDisplayMode(.inline)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(Demo.isOn ? [.large] : [.medium, .large])
+    }
+
+    /// A drawing of the Lock Screen with the countdown, in the user's own color: what they get after logging iron.
+    private var lockPreview: some View {
+        let theme = GlanceStore.load()?.theme ?? .ember
+        let now = Date()
+        let until = now.addingTimeInterval(25 * 60)
+        return VStack(spacing: 6) {
+            Text(now, format: .dateTime.weekday(.wide).month(.wide).day())
+                .font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
+            Text(now, style: .time)
+                .font(.system(size: 52, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            HStack(spacing: 14) {
+                Image(systemName: "cup.and.saucer.fill").font(.title2).foregroundStyle(theme.glowColors[0])
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Gap ends").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.8))
+                    Text(until, style: .time).font(.headline).foregroundStyle(.white)
+                }
+                Spacer(minLength: 0)
+                Text(timerInterval: now...until, countsDown: true)
+                    .font(.system(.title, design: .rounded).weight(.heavy)).monospacedDigit()
+                    .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
+                    .multilineTextAlignment(.trailing)
+            }
+            .padding(16)
+            .background(Color(hex: theme.colors[0]), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .padding(.top, 10)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity)
+        .background(Color(red: 0.07, green: 0.09, blue: 0.13), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .accessibilityHidden(true)
     }
 }
 

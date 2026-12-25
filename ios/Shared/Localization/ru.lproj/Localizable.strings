@@ -285,7 +285,7 @@
 "Take it with you" = "Возьмите с собой";
 "Taken" = "Принято";
 "Taken at %@" = "Принято в %@";
-"Taken outside every gap set: %lld of %lld" = "Принято вне всех заданных интервалов: %1$lld из %2$lld";
+"Doses with every gap kept: %lld of %lld" = "Доз с соблюдением всех интервалов: %1$lld из %2$lld";
 "Tap Edit, then Add Widget, and search for Ferrily." = "Нажмите «Изменить», затем «Добавить виджет» и найдите Ferrily.";
 "Tap a day to see or fix what was logged." = "Нажмите на день, чтобы посмотреть или исправить записи.";
 "Tells you when the gap you set around your iron ends, or when your next iron is." = "Сообщает, когда закончится заданный вами интервал вокруг железа или когда следующее железо.";

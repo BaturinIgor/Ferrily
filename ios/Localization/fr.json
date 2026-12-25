@@ -292,7 +292,7 @@
  "Take it with you": "À emporter avec vous",
  "Taken": "Pris",
  "Taken at %@": "Pris à %@",
- "Taken outside every gap set: %lld of %lld": "Prises en dehors de tous les intervalles réglés : %1$lld sur %2$lld",
+ "Doses with every gap kept: %lld of %lld": "Prises avec tous les intervalles respectés : %1$lld sur %2$lld",
  "Tap Edit, then Add Widget, and search for Ferrily.": "Touchez Modifier, puis Ajouter un widget, et recherchez Ferrily.",
  "Tap a day to see or fix what was logged.": "Touchez un jour pour voir ou corriger ce qui a été noté.",
  "Tells you when the gap you set around your iron ends, or when your next iron is.": "Vous dit quand se termine l'intervalle que vous avez réglé autour de votre fer, ou à quelle heure est votre prochain fer.",

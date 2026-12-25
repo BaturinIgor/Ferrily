@@ -285,7 +285,7 @@
 "Take it with you" = "Verilerinizi yanınıza alın";
 "Taken" = "Alındı";
 "Taken at %@" = "Alındığı saat: %@";
-"Taken outside every gap set: %lld of %lld" = "Belirlenen tüm araların dışında alınan: %2$lld dozdan %1$lld";
+"Doses with every gap kept: %lld of %lld" = "Tüm aralara uyularak alınan: %2$lld dozdan %1$lld";
 "Tap Edit, then Add Widget, and search for Ferrily." = "Düzenle'ye, sonra Araç Takımı Ekle'ye dokunun ve Ferrily'yi aratın.";
 "Tap a day to see or fix what was logged." = "Kaydedilenleri görmek veya düzeltmek için bir güne dokunun.";
 "Tells you when the gap you set around your iron ends, or when your next iron is." = "Demiriniz için belirlediğiniz aranın ne zaman bittiğini ya da sonraki demirinizin saatini söyler.";

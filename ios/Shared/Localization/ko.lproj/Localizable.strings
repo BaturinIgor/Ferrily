@@ -285,7 +285,7 @@
 "Take it with you" = "데이터 가져가기";
 "Taken" = "복용함";
 "Taken at %@" = "%@에 복용";
-"Taken outside every gap set: %lld of %lld" = "설정한 모든 간격 밖에서 복용: %2$lld회 중 %1$lld회";
+"Doses with every gap kept: %lld of %lld" = "모든 간격을 지켜 복용: %2$lld회 중 %1$lld회";
 "Tap Edit, then Add Widget, and search for Ferrily." = "'편집'을 탭한 다음 '위젯 추가'를 탭하고 Ferrily를 검색하세요.";
 "Tap a day to see or fix what was logged." = "날짜를 탭하면 기록을 보거나 고칠 수 있어요.";
 "Tells you when the gap you set around your iron ends, or when your next iron is." = "철분제 전후로 설정한 간격이 끝나는 시간이나 다음 철분제 시간을 알려 줘요.";

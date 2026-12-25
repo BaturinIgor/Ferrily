@@ -139,7 +139,7 @@ enum ReportText {
         var lines = [
             String(localized: "Doses taken: \(r.taken) of \(r.planned) planned"),
             String(localized: "Skipped: \(r.skipped), not logged: \(r.unlogged)"),
-            String(localized: "Taken outside every gap set: \(r.keptApart) of \(r.taken + r.extra)"),
+            String(localized: "Doses with every gap kept: \(r.keptApart) of \(r.taken + r.extra)"),
         ]
         lines += r.effects.map {
             String(localized: "\($0.kind.label): \($0.days) days, at worst \(SeverityLabel.text($0.worst).lowercased())")
