@@ -192,7 +192,8 @@ struct PaywallView: View {
             // Always on screen, whatever the scroll position.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 16) { legalButtons }
-                VStack(spacing: 0) { legalButtons }
+                // Long languages: one row still, a little smaller, so that the plans keep their room.
+                HStack(spacing: 10) { legalButtons }.minimumScaleFactor(0.65)
             }
             .font(.caption.weight(.semibold))
             .lineLimit(1)

@@ -46,11 +46,19 @@ struct PlannerView: View {
             Text("What I usually have").font(.headline).foregroundStyle(Palette.ink)
             ForEach(habits) { $habit in
                 HStack(spacing: 8) {
-                    Picker("What", selection: $habit.item) {
-                        ForEach(AvoidItem.allCases) { Text(verbatim: $0.label).tag($0) }
+                    Menu {
+                        Picker("What", selection: $habit.item) {
+                            ForEach(AvoidItem.allCases) { Text(verbatim: $0.label).tag($0) }
+                        }
+                    } label: {
+                        // A label of our own: the system one wraps long names over three lines.
+                        HStack(spacing: 4) {
+                            Text(verbatim: habit.item.label).lineLimit(1).minimumScaleFactor(0.7)
+                            Image(systemName: "chevron.up.chevron.down").font(.caption2)
+                        }
+                        .foregroundStyle(Palette.accent)
+                        .frame(minHeight: 44)
                     }
-                    .labelsHidden()
-                    .lineLimit(1).minimumScaleFactor(0.7)
                     Spacer(minLength: 0)
                     DatePicker("When", selection: time($habit.minute), displayedComponents: .hourAndMinute).labelsHidden()
                     Button { habits.wrappedValue.removeAll { $0.id == habit.id } } label: {
