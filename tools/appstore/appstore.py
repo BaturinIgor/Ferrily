@@ -697,7 +697,29 @@ def main():
         print(f"• App languages now: {', '.join(sorted(l['attributes']['locale'] for l in locs))}")
         groups = asc.all(f"/v1/apps/{app_id}/subscriptionGroups")
         print(f"• Subscription groups: {[g['attributes']['referenceName'] for g in groups]}")
+        for g in groups:
+            gl = asc.all(f"/v1/subscriptionGroups/{g['id']}/subscriptionGroupLocalizations")
+            print(f"  group localizations: {len(gl)} {sorted(set(x['attributes'].get('state') for x in gl))}")
+            for sub in asc.all(f"/v1/subscriptionGroups/{g['id']}/subscriptions"):
+                a = sub["attributes"]
+                def count(path):
+                    try:
+                        return len(asc.all(f"/v1/subscriptions/{sub['id']}/{path}"))
+                    except ApiError as e:
+                        return f"error {e}"
+                try:
+                    shot = asc.get(f"/v1/subscriptions/{sub['id']}/appStoreReviewScreenshot").get("data")
+                    shot = (shot or {}).get("attributes", {}).get("assetDeliveryState", {}).get("state") if shot else None
+                except ApiError as e:
+                    shot = f"error {e}"
+                locs = asc.all(f"/v1/subscriptions/{sub['id']}/subscriptionLocalizations")
+                print(f"  {a['productId']}: state {a['state']}, period {a.get('subscriptionPeriod')}, level {a.get('groupLevel')}, "
+                      f"localizations {len(locs)} {sorted(set(x['attributes'].get('state') for x in locs))}, "
+                      f"prices {count('prices')}, intro offers {count('introductoryOffers')}, review screenshot {shot}, "
+                      f"review note {'yes' if a.get('reviewNote') else 'NO'}")
         iaps = asc.all(f"/v1/apps/{app_id}/inAppPurchasesV2")
+        for i in iaps:
+            print(f"  {i['attributes']['productId']}: state {i['attributes']['state']}")
         print(f"• In-app purchases: {[i['attributes']['productId'] for i in iaps]}")
         print(f"• Countries and regions: {len(territories(asc))}")
         print("Sign-in works. Nothing was changed.")
