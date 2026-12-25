@@ -768,7 +768,7 @@ def main():
                              f"/v1/subscriptions/{s['id']}/subscriptionLocalizations", "subscriptionLocalizations",
                              "subscription", ref("subscriptions", s["id"]), sub["localizations"])
                     run.step(f"{sub['referenceName']}: availability", sync_subscription_availability, asc, s["id"], ids)
-                    run.step(f"{sub['referenceName']}: prices", sync_subscription_prices, asc, s["id"], sub["usd"], ids)
+                    run.step(f"{sub['referenceName']}: prices", sync_subscription_prices, asc, s["id"], sub["usd"], all_territories(asc))  # a price everywhere, also where it is not sold
                     if sub.get("freeTrial"):
                         run.step(f"{sub['referenceName']}: free week", sync_free_week, asc, s["id"], sub["freeTrial"], ids)
                     if sub.get("winBack"):
