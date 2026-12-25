@@ -680,8 +680,10 @@ def submit_for_review(asc, app_id, version):
     open_ = [r for r in asc.all(f"/v1/apps/{app_id}/reviewSubmissions", **{"filter[platform]": "IOS"})
              if r["attributes"]["state"] in ("READY_FOR_REVIEW", "UNRESOLVED_ISSUES")]
     sub = open_[0] if open_ else asc.create("reviewSubmissions", {"platform": "IOS"}, {"app": ref("apps", app_id)})
-    items = asc.all(f"/v1/reviewSubmissions/{sub['id']}/items")
-    if not items:
+    items = asc.all(f"/v1/reviewSubmissions/{sub['id']}/items", include="appStoreVersion")
+    print(f"  submission {sub['id']} ({sub['attributes']['state']}) has {len(items)} items: "
+          f"{[(i['attributes'].get('state'), [k for k, v in i.get('relationships', {}).items() if v.get('data')]) for i in items]}")
+    if not any(i.get("relationships", {}).get("appStoreVersion", {}).get("data") for i in items):
         asc.create("reviewSubmissionItems", None, {
             "reviewSubmission": ref("reviewSubmissions", sub["id"]),
             "appStoreVersion": ref("appStoreVersions", version["id"]),
