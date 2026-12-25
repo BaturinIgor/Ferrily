@@ -13,7 +13,7 @@ for months because ferritin moves slowly. Many stop because of constipation or n
 ## Hard rules
 - No advice on whether to take iron, how much, how often, or what a lab value means. The user copies the plan from
   their prescription. Gaps are editable starting points taken from public leaflets.
-- Data on the phone and the user's own iCloud. No account, no server. Nothing is ever locked behind the paywall
+- Data on the phone only (no iCloud, see below). No account, no server. Nothing is ever locked behind the paywall
   once logged; export stays free.
 - No guilt: no red, no "overdue", no streak that resets on a doctor's rest day.
 

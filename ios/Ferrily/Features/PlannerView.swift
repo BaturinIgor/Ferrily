@@ -72,15 +72,12 @@ struct PlannerView: View {
         let planner = DayPlanner.make(habits: plan.habits, rules: plan.rules, wake: plan.wake, sleep: plan.sleep)
         let off = Set(plan.habits.map(\.item)).filter { item in !plan.rules.contains { $0.item == item && $0.isActive } }
         Card(tint: planner.slots.isEmpty ? Palette.accentSoft : Palette.goodSoft) {
-            if let best = planner.best {
+            if planner.best != nil {
                 Text("Times that keep every gap").font(.headline).foregroundStyle(Palette.ink)
                 ForEach(planner.slots, id: \.from) { slot in
                     HStack {
-                        Text(verbatim: "\(MinuteLabel.text(slot.from)) – \(MinuteLabel.text(slot.to))")
+                        Text(verbatim: slot.length == 0 ? MinuteLabel.text(slot.from) : "\(MinuteLabel.text(slot.from)) – \(MinuteLabel.text(slot.to))")
                             .font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(Palette.ink)
-                        if slot == best, planner.slots.count > 1 {
-                            Text("widest").font(.caption.weight(.bold)).foregroundStyle(Palette.good)
-                        }
                     }
                 }
                 Text("Your iron is set for \(plan.timeline.current.times.sorted().map(MinuteLabel.text).joined(separator: ", ")).")

@@ -32,7 +32,7 @@ SHOTS = [
     ("12-check-in-light.png", "two"),
 ]
 CAPTIONS = {"en": {
-    "one": "Took your iron?\nSee when coffee is OK again",
+    "one": "Took your iron?\nSee when your coffee gap ends",
     "two": "Ten seconds a week:\nhow you felt",
     "seven": "Every day, every other day\nor chosen days",
     "three": "Every dose\non one calendar",

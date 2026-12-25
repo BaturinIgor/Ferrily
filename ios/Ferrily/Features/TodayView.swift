@@ -46,6 +46,11 @@ struct TodayView: View {
         .sheet(item: $editing) { TimeEditSheet(edit: $0) }
         .sensoryFeedback(.success, trigger: doseLogs.count)
         .task {
+            if Demo.isLive {
+                // The Lock Screen picture for the App Store: the same countdown the demo dial shows.
+                let now = Date()
+                GapActivityController.reconcile(.window(taken: now.addingTimeInterval(-35 * 60), until: now.addingTimeInterval(25 * 60)), now: now)
+            }
             guard !Demo.isOn else { return }
             canAskForReminders = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined
         }
@@ -79,6 +84,8 @@ struct TodayView: View {
                     .padding(.bottom, Metrics.gap)
                 }
             }
+            // Scrolled rows must not show through the status bar.
+            Color(hex: plan.theme.colors[0]).frame(height: 1).ignoresSafeArea(edges: .top).allowsHitTesting(false)
         }
     }
 

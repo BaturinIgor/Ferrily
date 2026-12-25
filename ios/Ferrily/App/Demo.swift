@@ -36,6 +36,7 @@ enum Demo {
     }
 
     static let isOn = arguments.contains("-demo")
+    static let isLive = isOn && arguments.contains("-demoLive")
     static let isPlus = isOn && arguments.contains("-demoPlus")
     /// `-demoEmpty` starts without a plan, to show the first-run screens.
     static let isEmpty = isOn && arguments.contains("-demoEmpty")

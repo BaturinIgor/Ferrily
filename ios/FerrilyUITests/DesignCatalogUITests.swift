@@ -43,6 +43,29 @@ final class DesignCatalogUITests: XCTestCase {
     }
 
     func testLight() throws { try run(dark: false) }
+
+    /// The Lock Screen with the countdown, for the App Store set. Only when DESIGN_LOCK is 1.
+    func testLockScreen() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let dir = Self.outputDir, env["DESIGN_LOCK"] == "1" else {
+            throw XCTSkip("DESIGN_LOCK is not set")
+        }
+        let language = env["DESIGN_LANG"].flatMap { $0.isEmpty ? nil : $0 } ?? "en"
+        let locale = env["DESIGN_LOCALE"].flatMap { $0.isEmpty ? nil : $0 } ?? "en_US"
+        let app = XCUIApplication()
+        app.launchArguments = ["-demo", "-demoLive", "-AppleLanguages", "(\(language))", "-AppleLocale", locale]
+        app.launch()
+        _ = app.wait(for: .runningForeground, timeout: 20)
+        sleep(5)
+        let lock = NSSelectorFromString("pressLockButton")
+        guard XCUIDevice.shared.responds(to: lock) else { throw XCTSkip("This Xcode cannot press the lock button") }
+        XCUIDevice.shared.perform(lock)
+        sleep(3)
+        XCUIDevice.shared.perform(lock)
+        sleep(4)
+        try XCUIScreen.main.screenshot().pngRepresentation.write(to: dir.appendingPathComponent("00-lock-light.png"))
+        XCUIDevice.shared.press(.home)
+    }
     func testDark() throws { try run(dark: true) }
 
     private func run(dark: Bool) throws {
