@@ -650,6 +650,10 @@ def sync_review_screenshot(asc, kind, parent_id, shot):
             raise
         current = None
     if current:
+        # Once the purchase is attached to a version its screenshot cannot be replaced; the one there stays.
+        if (current.get("attributes", {}).get("assetDeliveryState") or {}).get("state") == "COMPLETE":
+            print("  review screenshot already there")
+            return
         asc.call("DELETE", f"/v1/{type_}/{current['id']}")
     upload_asset(asc, type_, key, parent, shot)
     print("  review screenshot uploaded")
