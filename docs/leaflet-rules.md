@@ -1,6 +1,10 @@
 # Where the starting gaps come from
 
-Checked on 24 December 2026 through page summaries, not read line by line. Re-read every source before release.
+Re-read on 25 December 2026 against the pages themselves (NHS, the Tardyferon leaflet, the UK SmPC section 4.5,
+GoodRx, the Japanese Ferromia label). Every number in the table matched. The UK SmPC page gave its wording only as a
+summary, so open it by hand once more before release. Notes from this reading: the UK SmPC names zinc without a number
+(the app keeps it with the other minerals at 2 h); the Tardyferon leaflet in one place says to avoid coffee and black tea
+for the whole treatment; GoodRx gives tetracyclines as 2 h before or 4 h after iron.
 The app shows these as starting points that the user can change, because the leaflets disagree.
 
 | Item | In the app | Sources |
