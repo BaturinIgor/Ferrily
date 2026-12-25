@@ -659,6 +659,38 @@ def sync_review_screenshot(asc, kind, parent_id, shot):
     print("  review screenshot uploaded")
 
 
+def attach_build(asc, app_id, version):
+    """Puts the newest processed build of this version on the version. Returns its number."""
+    want = version["attributes"]["versionString"]
+    builds = asc.get("/v1/builds", **{"filter[app]": app_id, "filter[preReleaseVersion.version]": want,
+                                      "sort": "-uploadedDate", "limit": 10})["data"]
+    ready = [b for b in builds if b["attributes"].get("processingState") == "VALID" and not b["attributes"].get("expired")]
+    if not ready:
+        states = [(b["attributes"].get("version"), b["attributes"].get("processingState")) for b in builds]
+        raise RuntimeError(f"no processed build of {want} yet: {states}")
+    build = max(ready, key=lambda b: int(b["attributes"]["version"]))
+    asc.call("PATCH", f"/v1/appStoreVersions/{version['id']}/relationships/build", {"data": ref("builds", build["id"])})
+    print(f"  build {build['attributes']['version']} is on version {want}")
+    return build["attributes"]["version"]
+
+
+def submit_for_review(asc, app_id, version):
+    """Sends the version to App Review. The first subscriptions go with it only if they were
+    chosen on the version's page on the website beforehand."""
+    open_ = [r for r in asc.all(f"/v1/apps/{app_id}/reviewSubmissions", **{"filter[platform]": "IOS"})
+             if r["attributes"]["state"] in ("READY_FOR_REVIEW", "UNRESOLVED_ISSUES")]
+    sub = open_[0] if open_ else asc.create("reviewSubmissions", {"platform": "IOS"}, {"app": ref("apps", app_id)})
+    items = asc.all(f"/v1/reviewSubmissions/{sub['id']}/items")
+    if not items:
+        asc.create("reviewSubmissionItems", None, {
+            "reviewSubmission": ref("reviewSubmissions", sub["id"]),
+            "appStoreVersion": ref("appStoreVersions", version["id"]),
+        })
+    asc.update("reviewSubmissions", sub["id"], {"submitted": True})
+    state = asc.get(f"/v1/reviewSubmissions/{sub['id']}")["data"]["attributes"]["state"]
+    print(f"  review submission {sub['id']}: {state}")
+
+
 # ---------- main ----------
 
 def main():
@@ -803,6 +835,12 @@ def main():
                              sync_review_screenshot, asc, "iap", iap_id, paywall)
             else:
                 run.failures.append("review screenshots: en/paywall.png was not taken")
+
+    # Only on the person's word, and only by name: "everything" never submits.
+    if "build" in parts or "submit" in parts:
+        number = run.step("Build on the version", attach_build, asc, app_id, version)
+        if "submit" in parts and number and not run.failures:
+            run.step("Submit for review", submit_for_review, asc, app_id, version)
 
     if run.failures:
         print("\nSome steps failed:")
