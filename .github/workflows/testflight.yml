@@ -22,8 +22,10 @@ concurrency:
 
 jobs:
   upload:
-    runs-on: macos-15
-    timeout-minutes: 45
+    # GitHub rarely hands out its arm64 Macs: jobs wait 45 minutes and are cancelled. The Intel ones come at once,
+    # but cannot create a development certificate, so the archive is built unsigned and Apple signs it at export.
+    runs-on: macos-15-intel
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: ios
@@ -74,13 +76,18 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Ferrily.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
-            -authenticationKeyID "$KEY_ID" \
-            -authenticationKeyIssuerID "$ISSUER" \
-            CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || (tail -150 "$RUNNER_TEMP/archive.log"; exit 1)
+          # An ad-hoc signature that carries the entitlements: the export step reads them from it
+          # and signs again with the distribution certificate Apple keeps in the cloud.
+          APP="$RUNNER_TEMP/Ferrily.xcarchive/Products/Applications/Ferrily.app"
+          for PAIR in "FerrilyWidgets/FerrilyWidgets.entitlements $APP/PlugIns/FerrilyWidgets.appex" "Ferrily/Ferrily.entitlements $APP"; do
+            set -- $PAIR
+            sed 's/\$(AppIdentifierPrefix)/46V47ZSX5V./' "$1" > "$RUNNER_TEMP/resolved.entitlements"
+            codesign --force --sign - --entitlements "$RUNNER_TEMP/resolved.entitlements" "$2"
+          done
+          ls "$APP/PlugIns"
 
       - name: Upload to App Store Connect
         env:
