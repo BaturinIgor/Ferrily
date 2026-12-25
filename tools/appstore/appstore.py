@@ -170,10 +170,14 @@ class ApiError(Exception):
     def __init__(self, method, path, status, text):
         try:
             errs = json.loads(text).get("errors", [])
+            assoc = [f"{x.get('code')}: {x.get('detail')}" for e in errs
+                     for xs in ((e.get("meta") or {}).get("associatedErrors") or {}).values() for x in xs]
             text = "; ".join(f"{e.get('title')}: {e.get('detail')}" for e in errs) or text
+            if assoc:
+                text += " | associated: " + " || ".join(assoc)
         except ValueError:
             pass
-        super().__init__(f"{method} {path} -> {status}: {text[:1500]}")
+        super().__init__(f"{method} {path} -> {status}: {text[:4000]}")
         self.status = status
 
 
