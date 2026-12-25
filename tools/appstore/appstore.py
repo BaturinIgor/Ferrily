@@ -732,6 +732,7 @@ def main():
     version = run.step("Version in Prepare for Submission", editable_version, asc, app_id)
     if version:
         print(f"  version {version['attributes']['versionString']}")
+        print(f"  release type {version['attributes'].get('releaseType')}, earliest release {version['attributes'].get('earliestReleaseDate')}")
 
     if parts == {"read"}:
         locs = asc.all(f"/v1/appInfos/{info['id']}/appInfoLocalizations")
