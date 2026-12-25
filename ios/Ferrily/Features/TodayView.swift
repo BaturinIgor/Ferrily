@@ -267,7 +267,7 @@ struct TodayView: View {
                 .accessibilityLabel(Text("Dismiss"))
             }
             Text("Add the Ferrily widget to your Home or Lock Screen to see when your gap ends.")
-                .font(.subheadline).foregroundStyle(Palette.muted)
+                .font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
             Button("Show me how") { sheet = .widgetHelp }.buttonStyle(QuietButton())
         }
     }

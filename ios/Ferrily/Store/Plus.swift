@@ -53,7 +53,7 @@ enum Plus {
             case .planner: return String(localized: "Enter when you usually have coffee, breakfast or other medicines and see the times that keep every gap you set.")
             case .report: return String(localized: "A PDF with your doses, blood tests, side effects and weekly check-ins, for 90 days or since your last visit.")
             case .patterns: return String(localized: "Your own numbers side by side: side effects on iron days and other days, doses kept apart, weekends, ferritin over time.")
-            case .themes: return String(localized: "Four colors for the dial, in the app and on your widgets.")
+            case .themes: return String(localized: "Three more colors for the dial, in the app and on your widgets.")
             }
         }
     }

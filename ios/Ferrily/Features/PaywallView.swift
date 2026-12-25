@@ -28,7 +28,7 @@ struct PaywallView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Metrics.gap) {
+                VStack(alignment: .leading, spacing: 12) {
                     header
                     ForEach(features) { feature in row(feature) }
                     Text("Logging, reminders, widgets, the calendar, blood tests, check-ins and backups stay free.")
@@ -65,8 +65,8 @@ struct PaywallView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: "Ferrily Plus").font(.largeTitle.weight(.heavy)).foregroundStyle(Palette.ink)
-            Text("More from the log you already keep.").font(.title3).foregroundStyle(Palette.muted)
+            Text(verbatim: "Ferrily Plus").font(.title.weight(.heavy)).foregroundStyle(Palette.ink)
+            Text("More from the log you already keep.").font(.headline).foregroundStyle(Palette.muted)
         }
     }
 
@@ -97,8 +97,9 @@ struct PaywallView: View {
                 }
             }
         } else {
-            VStack(spacing: 10) {
-                ForEach(Plus.Plan.allCases, id: \.self) { plan in
+            VStack(spacing: 8) {
+                // Both subscriptions first: they are what the terms under the button talk about.
+                ForEach([Plus.Plan.yearly, .monthly, .lifetime], id: \.self) { plan in
                     if let product = store.product(for: plan) { option(plan, product) }
                 }
             }
@@ -189,10 +190,13 @@ struct PaywallView: View {
             Text(verbatim: terms).font(.caption).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             // Always on screen, whatever the scroll position.
-            HStack(spacing: 16) { legalButtons }
-                .font(.caption.weight(.semibold))
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .buttonStyle(LinkRow())
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) { legalButtons }
+                VStack(spacing: 0) { legalButtons }
+            }
+            .font(.caption.weight(.semibold))
+            .lineLimit(1)
+            .buttonStyle(LinkRow(height: 30))
         }
         .padding(.horizontal, Metrics.edge).padding(.top, 12).padding(.bottom, 0)
         .background(.bar)
@@ -237,10 +241,12 @@ struct PaywallView: View {
 
 /// A text link with a full-height touch target.
 private struct LinkRow: ButtonStyle {
+    var height: CGFloat = 44
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(Palette.accent)
-            .frame(minHeight: 44)
+            .frame(minHeight: height)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }

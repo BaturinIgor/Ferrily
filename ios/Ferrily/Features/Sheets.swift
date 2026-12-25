@@ -164,13 +164,14 @@ struct WidgetHelpView: View {
     /// A drawing of the Lock Screen with the countdown, in the user's own color: what they get after logging iron.
     private var lockPreview: some View {
         let theme = GlanceStore.load()?.theme ?? .ember
-        let now = Date()
+        let real = Date()
+        let now = Demo.isOn ? Calendar.current.date(bySettingHour: 9, minute: 41, second: 0, of: real) ?? real : real
         let until = now.addingTimeInterval(25 * 60)
         return VStack(spacing: 6) {
             Text(now, format: .dateTime.weekday(.wide).month(.wide).day())
                 .font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
             Text(now, style: .time)
-                .font(.system(size: 52, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                .font(.system(size: 64, weight: .bold, design: .rounded)).foregroundStyle(.white)
                 .lineLimit(1).minimumScaleFactor(0.6)
             HStack(spacing: 14) {
                 Image(systemName: "cup.and.saucer.fill").font(.title2).foregroundStyle(theme.glowColors[0])
@@ -179,7 +180,7 @@ struct WidgetHelpView: View {
                     Text(until, style: .time).font(.headline).foregroundStyle(.white)
                 }
                 Spacer(minLength: 0)
-                Text(timerInterval: now...until, countsDown: true)
+                Text(timerInterval: real...real.addingTimeInterval(25 * 60), countsDown: true)
                     .font(.system(.title, design: .rounded).weight(.heavy)).monospacedDigit()
                     .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
                     .multilineTextAlignment(.trailing)
@@ -188,7 +189,7 @@ struct WidgetHelpView: View {
             .background(Color(hex: theme.colors[0]), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .padding(.top, 10)
         }
-        .padding(18)
+        .padding(.horizontal, 18).padding(.vertical, 28)
         .frame(maxWidth: .infinity)
         .background(Color(red: 0.07, green: 0.09, blue: 0.13), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
         .accessibilityHidden(true)

@@ -50,6 +50,7 @@ struct PlannerView: View {
                         ForEach(AvoidItem.allCases) { Text(verbatim: $0.label).tag($0) }
                     }
                     .labelsHidden()
+                    .lineLimit(1).minimumScaleFactor(0.7)
                     Spacer(minLength: 0)
                     DatePicker("When", selection: time($habit.minute), displayedComponents: .hourAndMinute).labelsHidden()
                     Button { habits.wrappedValue.removeAll { $0.id == habit.id } } label: {
