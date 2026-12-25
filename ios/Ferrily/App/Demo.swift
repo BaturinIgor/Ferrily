@@ -7,6 +7,34 @@ import SwiftData
 enum Demo {
     private static let arguments = ProcessInfo.processInfo.arguments
 
+    /// The demo person's own notes, in the language of the screenshots. Never shown outside demo mode.
+    private static let notes: [String: (note: String, first: String, second: String)] = [
+        "de": ("Mit einem Glas Orangensaft", "Kann ich auf jeden zweiten Tag wechseln?", "Wie lange, bis das Ferritin wieder normal ist?"),
+        "fr": ("Avec un verre de jus d'orange", "Puis-je passer à un jour sur deux ?", "Combien de temps pour que la ferritine remonte ?"),
+        "es": ("Con un vaso de zumo de naranja", "¿Puedo pasar a días alternos?", "¿Cuánto tarda la ferritina en normalizarse?"),
+        "it": ("Con un bicchiere di succo d'arancia", "Posso passare a giorni alterni?", "Quanto ci vuole perché la ferritina torni normale?"),
+        "pt-BR": ("Com um copo de suco de laranja", "Posso passar para dias alternados?", "Quanto tempo até a ferritina normalizar?"),
+        "pt-PT": ("Com um copo de sumo de laranja", "Posso passar para dias alternados?", "Quanto tempo até a ferritina normalizar?"),
+        "nl": ("Met een glas sinaasappelsap", "Mag ik overstappen op om de dag?", "Hoe lang tot mijn ferritine weer normaal is?"),
+        "sv": ("Med ett glas apelsinjuice", "Kan jag byta till varannan dag?", "Hur länge tills ferritinet är normalt igen?"),
+        "da": ("Med et glas appelsinjuice", "Kan jeg skifte til hver anden dag?", "Hvor længe til ferritin er normalt igen?"),
+        "nb": ("Med et glass appelsinjuice", "Kan jeg bytte til annenhver dag?", "Hvor lenge til ferritinet er normalt igjen?"),
+        "fi": ("Appelsiinimehulasillisen kanssa", "Voinko siirtyä joka toiseen päivään?", "Kauanko ferritiinin palautuminen kestää?"),
+        "pl": ("Ze szklanką soku pomarańczowego", "Czy mogę przejść na co drugi dzień?", "Ile potrwa, zanim ferrytyna wróci do normy?"),
+        "ru": ("Со стаканом апельсинового сока", "Можно ли перейти на приём через день?", "Когда ферритин вернётся к норме?"),
+        "tr": ("Bir bardak portakal suyuyla", "Gün aşırı kullanıma geçebilir miyim?", "Ferritinin normale dönmesi ne kadar sürer?"),
+        "ja": ("オレンジジュースと一緒に", "1日おきに変更できますか?", "フェリチンが正常に戻るまでどのくらい?"),
+        "ko": ("오렌지 주스 한 잔과 함께", "격일 복용으로 바꿔도 될까요?", "페리틴이 정상으로 돌아오려면 얼마나 걸리나요?"),
+        "zh-Hans": ("配一杯橙汁服用", "可以改成隔天服用吗？", "铁蛋白多久能恢复正常？"),
+        "zh-Hant": ("搭配一杯柳橙汁", "可以改成隔天服用嗎？", "鐵蛋白多久能恢復正常？"),
+    ]
+
+    private static var ownWords: (note: String, first: String, second: String) {
+        let language = Bundle.main.preferredLocalizations.first ?? "en"
+        return notes[language] ?? ("With a glass of orange juice", "Can I switch to every other day?",
+                                   "How long until ferritin is back to normal?")
+    }
+
     static let isOn = arguments.contains("-demo")
     static let isPlus = isOn && arguments.contains("-demoPlus")
     /// `-demoEmpty` starts without a plan, to show the first-run screens.
@@ -38,7 +66,7 @@ enum Demo {
         plan.createdAt = day(-46).addingTimeInterval(8 * 3600)
         plan.medicine = "Ferrous sulfate"
         plan.dose = "200 mg"
-        plan.notes = "With a glass of orange juice"
+        plan.notes = ownWords.note
         plan.timeline = ScheduleTimeline(Schedule(pattern: .everyDay, times: [minute]))
         var rules = GapRule.starting
         if let index = rules.firstIndex(where: { $0.item == .thyroid }) { rules[index].on = true }
@@ -47,7 +75,7 @@ enum Demo {
                        Habit(item: .coffeeTea, minute: 900)]
         plan.tabletsLeft = 18
         plan.nextBloodTest = day(12)
-        plan.questions = "Can I switch to every other day?\nHow long until ferritin is back to normal?"
+        plan.questions = ownWords.first + "\n" + ownWords.second
         context.insert(plan)
 
         let skipped: Set<Int> = [-9, -23], unlogged: Set<Int> = [-17]

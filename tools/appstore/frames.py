@@ -10,7 +10,20 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H = 1320, 2868
-FONT = "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"
+LATIN = ["/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf", "/usr/share/fonts/opentype/inter/Inter-Bold.otf",
+         "/usr/share/fonts/truetype/inter/Inter-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
+CJK = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
+CJK_INDEX = {"ja": 0, "ko": 1, "zh-Hans": 2, "zh-Hant": 3}
+LANG = "en"
+
+
+def load_font(size):
+    if LANG in CJK_INDEX:
+        return ImageFont.truetype(CJK, size, index=CJK_INDEX[LANG])
+    for path in LATIN:
+        if Path(path).exists():
+            return ImageFont.truetype(path, size)
+    raise SystemExit("No caption font found")
 TOP, BOTTOM = (58, 14, 8), (178, 62, 30)  # the app's ember gradient
 
 SHOTS = [
@@ -39,11 +52,11 @@ def background():
 
 def fit(draw, text, width, size=104):
     while size > 56:
-        font = ImageFont.truetype(FONT, size)
+        font = load_font(size)
         if max(draw.textlength(line, font=font) for line in text.split("\n")) <= width:
             return font
         size -= 4
-    return ImageFont.truetype(FONT, size)
+    return load_font(size)
 
 
 def frame(screen, caption):
@@ -74,7 +87,8 @@ def frame(screen, caption):
 
 def main():
     src, dst = Path(sys.argv[1]), Path(sys.argv[2])
-    lang = sys.argv[3] if len(sys.argv) > 3 else "en"
+    global LANG
+    lang = LANG = sys.argv[3] if len(sys.argv) > 3 else "en"
     extra = Path(__file__).parent / "data" / "captions.json"
     captions = dict(CAPTIONS)
     if extra.exists():

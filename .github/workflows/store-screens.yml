@@ -1,0 +1,102 @@
+# App Store screenshots in every language: takes the seven screens on a simulator in each language, puts the
+# captions on (tools/appstore/frames.py) and saves the result to the branch store-screens.
+# Starts when a commit is pushed to the branch store-screens-run.
+name: Store screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [store-screens-run]
+permissions:
+  contents: write
+concurrency:
+  group: store-screens
+  cancel-in-progress: true
+jobs:
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 240
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Xcode 26 or later
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -E '/Xcode_(2[6-9]|[3-9][0-9])[0-9.]*\.app$' | sort -V | tail -1)
+          [ -n "$X" ] || { ls -d /Applications/Xcode*.app; echo "::error::No Xcode 26 or later on this runner"; exit 1; }
+          sudo xcode-select -s "$X"
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Boot a 6.9-inch iPhone
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          runtimes = sorted((k for k in devices if ".iOS-" in k), key=lambda k: [int(p) for p in k.rsplit(".iOS-", 1)[1].split("-")])
+          for rt in reversed(runtimes):
+              big = [d for d in devices[rt] if "Pro Max" in d["name"]]
+              if big:
+                  print(big[-1]["udid"]); break
+          ')
+          [ -n "$UDID" ] || { echo "::error::No Pro Max simulator"; exit 1; }
+          scripts/boot_morning.sh "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+      - name: Build once
+        run: |
+          xcodebuild build-for-testing -project Ferrily.xcodeproj -scheme Screenshots \
+            -destination "id=${{ steps.sim.outputs.udid }}" CODE_SIGNING_ALLOWED=NO > build.log 2>&1 \
+            || { grep -E "error:" build.log | sort -u | head -40; tail -60 build.log; exit 1; }
+      - name: Take the screens in every language
+        run: |
+          OUT="${{ runner.temp }}/shots"
+          for PAIR in "en en_US" "de de_DE" "fr fr_FR" "es es_ES" "it it_IT" "pt-BR pt_BR" "pt-PT pt_PT" "nl nl_NL" \
+                      "sv sv_SE" "da da_DK" "nb nb_NO" "fi fi_FI" "pl pl_PL" "ru ru_RU" "tr tr_TR" "ja ja_JP" \
+                      "ko ko_KR" "zh-Hans zh_CN" "zh-Hant zh_TW"; do
+            set -- $PAIR
+            mkdir -p "$OUT/$1"
+            TEST_RUNNER_DESIGN_DIR="$OUT/$1" TEST_RUNNER_DESIGN_LANG="$1" TEST_RUNNER_DESIGN_LOCALE="$2" \
+            TEST_RUNNER_DESIGN_ONLY="01-today,02-course,03-doctor,09-setup-gaps,11-paywall,12-check-in,16-schedule" \
+              xcodebuild test-without-building -project Ferrily.xcodeproj -scheme Screenshots \
+              -destination "id=${{ steps.sim.outputs.udid }}" \
+              -only-testing:FerrilyUITests/DesignCatalogUITests/testLight > "shots-$1.log" 2>&1 \
+              || { echo "::warning::Screens in $1 failed"; tail -20 "shots-$1.log"; }
+            echo "$1: $(ls "$OUT/$1" | wc -l | tr -d ' ') pictures"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: ${{ runner.temp }}/shots
+  frames:
+    needs: shots
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: shots
+          path: shots
+      - name: Captions
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter fonts-noto-cjk > /dev/null
+          pip install --quiet pillow
+          OUT="$RUNNER_TEMP/out"; mkdir -p "$OUT"
+          for DIR in shots/*/; do
+            L=$(basename "$DIR")
+            python3 tools/appstore/frames.py "shots/$L" "$OUT/$L" "$L"
+            cp "shots/$L/11-paywall-light.png" "$OUT/$L/paywall.png" || true
+          done
+          cd "$OUT"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Store screenshots of ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" HEAD:refs/heads/store-screens

@@ -54,7 +54,9 @@ final class DesignCatalogUITests: XCTestCase {
         let language = env["DESIGN_LANG"].flatMap { $0.isEmpty ? nil : $0 } ?? "en"
         let locale = env["DESIGN_LOCALE"].flatMap { $0.isEmpty ? nil : $0 } ?? "en_US"
         let theme = dark ? "dark" : "light"
-        for shot in Self.shots {
+        // DESIGN_ONLY: a comma list of shot names, for the App Store set in every language.
+        let only = env["DESIGN_ONLY"].map { Set($0.split(separator: ",").map(String.init)) } ?? []
+        for shot in Self.shots where only.isEmpty || only.contains(shot.name) {
             let app = XCUIApplication()
             app.launchArguments = ["-demo", "-AppleLanguages", "(\(language))", "-AppleLocale", locale]
                 + (dark ? ["-demoDark"] : []) + shot.args
