@@ -712,6 +712,13 @@ def main():
                     shot = (shot or {}).get("attributes", {}).get("assetDeliveryState", {}).get("state") if shot else None
                 except ApiError as e:
                     shot = f"error {e}"
+                try:
+                    av = asc.get(f"/v1/subscriptions/{sub['id']}/subscriptionAvailability").get("data")
+                    terr = len(asc.all(f"/v1/subscriptionAvailabilities/{av['id']}/availableTerritories")) if av else 0
+                    print(f"    availability: {'yes' if av else 'NONE'}, territories {terr}, new territories {av and av['attributes'].get('availableInNewTerritories')}")
+                except ApiError as e:
+                    print(f"    availability: error {e}")
+                print(f"    name {a.get('name')!r}, family sharable {a.get('familySharable')}, all attributes: { {k: v for k, v in a.items() if k != 'reviewNote'} }")
                 locs = asc.all(f"/v1/subscriptions/{sub['id']}/subscriptionLocalizations")
                 print(f"  {a['productId']}: state {a['state']}, period {a.get('subscriptionPeriod')}, level {a.get('groupLevel')}, "
                       f"localizations {len(locs)} {sorted(set(x['attributes'].get('state') for x in locs))}, "
