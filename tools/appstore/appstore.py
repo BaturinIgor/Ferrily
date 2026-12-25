@@ -430,6 +430,11 @@ def sync_subscription(asc, group_id, sub, note):
         }, {"group": ref("subscriptionGroups", group_id)})
         print(f"  created {sub['productId']}")
     sync_family_sharing(asc, "subscriptions", s, sub)
+    # A personal health log is sold one seat at a time. Since autumn 2026 every new subscription starts with
+    # sales to organizations on, which leaves a family-shared one in "Missing Metadata".
+    if s["attributes"].get("multiSeatStatus") == "ENABLED":
+        asc.update("subscriptions", s["id"], {"multiSeatStatus": "DISABLED"})
+        print("  multiseat purchases turned off")
     return s
 
 
